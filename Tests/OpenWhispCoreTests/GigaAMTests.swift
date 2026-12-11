@@ -5,6 +5,12 @@ final class GigaAMTests: XCTestCase {
 
     // MARK: - Engine wiring
 
+    func testGigaAMTranscribesTheWholeRecordingEvenInLiveModes() {
+        XCTAssertFalse(StreamingRoutePolicy.usesLiveChunks(engine: "gigaam", liveMode: true))
+        XCTAssertTrue(StreamingRoutePolicy.usesLiveChunks(engine: "whisper", liveMode: true))
+        XCTAssertFalse(StreamingRoutePolicy.usesLiveChunks(engine: "whisper", liveMode: false))
+    }
+
     func testGigaAMIsBatchRussianOnlyWithoutBiasTerms() {
         XCTAssertFalse(StreamingRoutePolicy.usesStreamingSession(engine: "gigaam", liveMode: false))
         XCTAssertFalse(StreamingRoutePolicy.usesStreamingSession(engine: "gigaam", liveMode: true))

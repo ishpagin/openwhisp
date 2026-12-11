@@ -23,6 +23,14 @@ public enum StreamingRoutePolicy {
         return (engine == "whisperKit" || engine == "speechAnalyzer") && liveMode
     }
 
+    /// Whether a file engine transcribes live chunks while the user speaks. GigaAM
+    /// never does: it punctuates every chunk on its own and chunk cuts land
+    /// mid-word (stray letters with periods, lost words), while one pass over the
+    /// whole recording takes ~0.2 s for 30 s of audio.
+    public static func usesLiveChunks(engine: String, liveMode: Bool) -> Bool {
+        liveMode && engine != "gigaam"
+    }
+
     /// Whether the engine needs Apple Speech-framework authorization in addition
     /// to microphone access before `start()`.
     public static func needsSpeechAuthorization(engine: String) -> Bool {

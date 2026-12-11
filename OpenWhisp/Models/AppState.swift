@@ -2499,7 +2499,7 @@ class AppState: ObservableObject {
             startStreamingSession()
             return
         }
-        if liveMode {
+        if StreamingRoutePolicy.usesLiveChunks(engine: transcriptionEngine, liveMode: liveMode) {
             startStreaming()
         } else {
             startRecording()
