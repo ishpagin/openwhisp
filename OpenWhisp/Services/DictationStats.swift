@@ -44,6 +44,7 @@ struct DictationEvent: Equatable {
         case "parakeet":       return parakeetVariant
         case "appleSpeech":    return nil
         case "speechAnalyzer": return nil
+        case "gigaam":         return "gigaam-v3"
         default:               return modelName
         }
     }

@@ -226,6 +226,7 @@ final class ModelReadinessTracker: ObservableObject {
         case "whisperKit":     return appState.whisperKitModel
         case "appleSpeech":    return "Apple Speech"
         case "speechAnalyzer": return "Apple SpeechAnalyzer"
+        case "gigaam":         return GigaAMFiles.label
         default:               return appState.modelName
         }
     }

@@ -263,6 +263,7 @@ struct InsightsSummary: Equatable {
         case "whisper":     return "whisper.cpp"
         case "appleSpeech": return "Apple Speech"
         case "speechAnalyzer": return "Apple SpeechAnalyzer"
+        case "gigaam":      return "GigaAM"
         default:            return engine
         }
     }

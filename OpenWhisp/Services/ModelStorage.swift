@@ -14,6 +14,7 @@ enum ModelStorage {
         case whisperCpp      // whisper.cpp GGML .bin
         case bundledLLM      // built-in llama.cpp GGUF
         case parakeet        // FluidAudio CoreML repo folder (streaming + batch)
+        case gigaam          // GigaAM v3 CoreML folder
 
         var displayName: String {
             switch self {
@@ -21,6 +22,7 @@ enum ModelStorage {
             case .whisperCpp: return "Whisper Local (whisper.cpp)"
             case .bundledLLM: return "Built-in LLM"
             case .parakeet: return "Parakeet (CoreML)"
+            case .gigaam: return "GigaAM (CoreML)"
             }
         }
     }
@@ -60,8 +62,9 @@ enum ModelStorage {
         switch kind {
         case .whisperKit: return 0
         case .parakeet:   return 1
-        case .whisperCpp: return 2
-        case .bundledLLM: return 3
+        case .gigaam:     return 2
+        case .whisperCpp: return 3
+        case .bundledLLM: return 4
         }
     }
 

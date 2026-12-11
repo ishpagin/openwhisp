@@ -9,6 +9,7 @@ struct ModelsPane: View {
     /// Live engine readiness (real Parakeet download percentage / compile phase /
     /// mapped failure), for the status row under the variant picker.
     @ObservedObject private var readinessTracker = ModelReadinessTracker.shared
+    @ObservedObject private var gigaam = GigaAMModel.shared
 
     // Model storage: the scanned list (refreshed on appear + after a delete) and
     // the item pending a delete confirmation.
@@ -27,6 +28,7 @@ struct ModelsPane: View {
     private var isAppleSpeech: Bool { appState.transcriptionEngine == "appleSpeech" }
     private var isParakeet: Bool { appState.transcriptionEngine == "parakeet" }
     private var isSpeechAnalyzer: Bool { appState.transcriptionEngine == "speechAnalyzer" }
+    private var isGigaAM: Bool { appState.transcriptionEngine == "gigaam" }
 
     /// SpeechAnalyzer (macOS 26, MAK-59) is offered only when the OS exposes the
     /// API — hidden entirely on macOS 15 so nothing regresses there.
@@ -58,6 +60,7 @@ struct ModelsPane: View {
         .onChange(of: appState.isModelDownloading) { refreshStorage() }
         .onChange(of: appState.whisperKitDownloadingModel) { refreshStorage() }
         .onChange(of: appState.isLLMModelDownloading) { refreshStorage() }
+        .onChange(of: gigaam.isDownloading) { refreshStorage() }
         // A Parakeet prefetch finishing flips the in-flight set — re-verify the
         // variants (and sizes) once, in event context, not per render.
         .onChange(of: appState.parakeetInFlightVariants) {
@@ -78,6 +81,7 @@ struct ModelsPane: View {
                 } else {
                     storageMessage = "Removed \(item.label)."
                 }
+                gigaam.refresh()
                 refreshStorage()
                 storageDeleteTarget = nil
             }
@@ -135,6 +139,12 @@ struct ModelsPane: View {
                 ) { appState.transcriptionEngine = "speechAnalyzer" }
             }
 
+            SelectableRow(
+                title: "GigaAM v3 (CoreML)",
+                subtitle: "Russian only. Transcribes after you stop speaking, with punctuation. Best accuracy for Russian.",
+                isSelected: isGigaAM
+            ) { appState.transcriptionEngine = "gigaam" }
+
             // Never change state silently: switching to WhisperKit while "Type
             // live" was on snaps the output mode, and this says so.
             if let notice = appState.engineSwitchNotice {
@@ -159,6 +169,8 @@ struct ModelsPane: View {
             whisperKitModelSection
         } else if isParakeet {
             parakeetModelSection
+        } else if isGigaAM {
+            gigaamModelSection
         } else {
             Section {
                 HStack(spacing: 10) {
@@ -293,6 +305,28 @@ struct ModelsPane: View {
         let base = "\(variant.detail) (\(variant.size))"
         guard let badge = state.badge else { return base }
         return "\(base) · \(badge)"
+    }
+
+    private var gigaamModelSection: some View {
+        Section {
+            ModelRow(
+                title: GigaAMFiles.label,
+                subtitle: "Sber GigaAM v3, end-to-end CTC on the Neural Engine.",
+                sizeText: "422 MB",
+                isSelected: true,
+                accessory: gigaam.isDownloading ? .downloading(gigaam.progress)
+                    : gigaam.isInstalled ? .inUse : .download,
+                onDownload: { gigaam.ensureInstalled { appState.warmWhisperServerIfPossible() } },
+                downloadDisabled: gigaam.isDownloading
+            )
+            if !gigaam.status.isEmpty {
+                SettingsFootnote(gigaam.status)
+            }
+        } header: {
+            Text("Model")
+        } footer: {
+            SettingsFootnote("Downloaded from Hugging Face (inhum/gigaam-v3-coreml), checked against pinned SHA-256 sums and compiled once. Custom vocabulary works through substitutions only.")
+        }
     }
 
     private var whisperCppModelSection: some View {
