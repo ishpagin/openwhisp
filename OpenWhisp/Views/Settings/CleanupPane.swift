@@ -34,7 +34,7 @@ struct CleanupPane: View {
     @FocusState private var openAIKeyFocused: Bool
     @State private var localKeyDraft: String = ""
     @State private var localKeyDraftSeeded = false
-    @FocusState private var localKeyFocused: Bool
+    @State private var localKeyCommitTask: Task<Void, Never>?
 
     // When the last Test result arrived, for the persistent result line.
     @State private var testResultTime: Date?
@@ -549,10 +549,13 @@ struct CleanupPane: View {
         VStack(alignment: .leading, spacing: 4) {
             SecureField("API key (optional)", text: $localKeyDraft)
                 .textFieldStyle(.roundedBorder)
-                .focused($localKeyFocused)
-                .onSubmit { commitLocalKey() }
-                .onChange(of: localKeyFocused) {
-                    if !localKeyFocused { commitLocalKey() }
+                .onChange(of: localKeyDraft) {
+                    // Saves on its own once typing pauses, without a Keychain write per keystroke.
+                    localKeyCommitTask?.cancel()
+                    localKeyCommitTask = Task {
+                        try? await Task.sleep(for: .milliseconds(500))
+                        if !Task.isCancelled { commitLocalKey() }
+                    }
                 }
                 .onDisappear { commitLocalKey() }
             SettingsFootnote("Only for a server that asks for a key. Stored in your Keychain.")
