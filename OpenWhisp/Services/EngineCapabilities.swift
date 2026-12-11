@@ -31,12 +31,14 @@ public enum EngineCapabilities {
     /// SFSpeechRecognizer engine): SpeechAnalyzer is a separate framework API,
     /// hidden entirely on macOS 15 where the symbols don't exist.
     public static let speechAnalyzer = "speechAnalyzer"
+    /// Sber GigaAM v3 (CoreML, batch CTC). Fork-only engine for Russian.
+    public static let gigaam = "gigaam"
 
     /// Every engine id the app can be set to, in a stable display order. The
     /// contract test iterates this, so adding engine #6 fails its per-engine
     /// assertions until the new engine's `Capabilities` record is declared.
     public static let allEngineIDs: [String] = [
-        whisperCpp, whisperKit, parakeet, appleSpeech, speechAnalyzer,
+        whisperCpp, whisperKit, parakeet, appleSpeech, speechAnalyzer, gigaam,
     ]
 
     // MARK: - Vocabulary bias support (per path)
@@ -81,15 +83,19 @@ public enum EngineCapabilities {
         /// the picker allows the pick and the engine reports an unavailable-locale
         /// error at start-time if the locale isn't installed.
         case localeInstalled
+        /// Russian only (GigaAM). English is transliterated into Cyrillic, so an
+        /// English pick is refused too.
+        case russianOnly
 
         /// Whether a fixed (non-"auto") `languageCode` is allowed at PICK time.
-        /// "auto" and English are always allowed. `localeInstalled` allows the
+        /// "auto" is always allowed. `localeInstalled` allows the
         /// pick and defers the real check to start-time (it can't be known purely).
         public func allowsPick(languageCode: String) -> Bool {
             let base = ParakeetLanguageHint.baseCode(from: languageCode)
             switch self {
             case .multilingual, .localeInstalled: return true
             case .englishOnly:                    return base == nil || base == "en"
+            case .russianOnly:                    return base == nil || base == "ru"
             }
         }
     }
@@ -173,6 +179,9 @@ public enum EngineCapabilities {
     ///     live-recognition *effect* still needs the MAK-72 live-mic pass — this
     ///     wiring is verified by `swift test` + build, not yet by ear. Locale-gated;
     ///     streaming partials yes; no word timestamps surfaced.
+    ///   - **gigaam** - ASR-only, batch (record, then transcribe). Greedy CTC with
+    ///     no bias input, so vocabulary works only through substitutions
+    ///     (`.none`). No partials, no timestamps, Russian only.
     private static let table: [String: Capabilities] = Dictionary(
         uniqueKeysWithValues: [
             Capabilities(
@@ -200,6 +209,11 @@ public enum EngineCapabilities {
                 translation: false, vocabulary: .all,
                 streamingPartials: true, wordTimestamps: false,
                 languages: .localeInstalled),
+            Capabilities(
+                id: gigaam, displayName: "GigaAM",
+                translation: false, vocabulary: .none,
+                streamingPartials: false, wordTimestamps: false,
+                languages: .russianOnly),
         ].map { ($0.id, $0) })
 
     /// The capability record for `transcriptionEngine`. An unknown id claims

@@ -251,12 +251,15 @@ public enum FileEngineChoice: Equatable {
     /// primary path SpeechAnalyzer takes (meetings, queue, watch folders,
     /// re-transcribe): auto-punctuating and ~2× faster than Whisper.
     case speechAnalyzer
+    /// GigaAM v3 CoreML (fork): batch only, so it serves dictation too.
+    case gigaam
 
     public static func choice(for engine: String) -> FileEngineChoice {
         switch engine {
         case "whisperKit":     return .whisperKit
         case "parakeet":       return .parakeet
         case "speechAnalyzer": return .speechAnalyzer
+        case "gigaam":         return .gigaam
         default:               return .whisperCpp
         }
     }

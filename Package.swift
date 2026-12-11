@@ -49,6 +49,8 @@ let package = Package(
                 "AgentContextVocabulary.swift",
                 "ParakeetDownloadState.swift",
                 "ParakeetModelIntegrity.swift",
+                "GigaAMFeatures.swift",
+                "GigaAMDecoding.swift",
                 "AgentEouAutoStop.swift",
                 "StreamingRoutePolicy.swift",
                 "SpeechAnalyzerAvailability.swift",

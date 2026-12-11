@@ -340,6 +340,7 @@ class AppState: ObservableObject {
         // SpeechAnalyzer (macOS 26, MAK-59): the on-device Speech-framework
         // analyzer over the recorded WAV — the primary SpeechAnalyzer path.
         case .speechAnalyzer: return SpeechAnalyzerFileEngine()
+        case .gigaam: return GigaAMFileEngine()
         case .whisperCpp: return WhisperEngine()
         }
     }
@@ -3053,7 +3054,7 @@ class AppState: ObservableObject {
                 isActive: false
             ))
         }
-        return ModelStorage.sorted(items)
+        return ModelStorage.sorted(items + GigaAMFiles.storageItems(active: transcriptionEngine == "gigaam"))
     }
 
     static func fluidAudioModelsDirectory() -> URL { FluidAudioModelsLocator.modelsDirectory() }
@@ -3073,9 +3074,6 @@ class AppState: ObservableObject {
             return "Couldn't remove: \(error.localizedDescription)"
         }
     }
-
-    /// Recursive allocated size of a directory (bytes). Used for WhisperKit models,
-    /// which are folders of compiled sub-models.
 
     /// Download + stage a WhisperKit model from the model manager. Single-flight:
     /// ignores a request while another download is in progress.
@@ -3210,6 +3208,7 @@ class AppState: ObservableObject {
             // paying two ~600 MB downloads up front when only one is used.
             prefetchParakeetVariant()
             return
+        case "gigaam": whisperEngine?.warmServer(binaryPath: whisperBinaryPath, modelPath: modelPath)
         default:
             // whisper.cpp: only the serverAPI backend keeps a warm server process.
             guard whisperBackend == "serverAPI" else { return }
@@ -6233,6 +6232,7 @@ class AppState: ObservableObject {
             // engine-select time, not mid-first-dictation.
             prefetchParakeetVariant()
             return
+        case "gigaam": GigaAMModel.shared.ensureInstalled { [weak self] in self?.warmWhisperServerIfPossible() }
         default:
             // whisper.cpp: download its GGML model (the original behavior, now scoped
             // to when whisper.cpp is actually the selected engine).

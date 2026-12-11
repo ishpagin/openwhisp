@@ -32,6 +32,7 @@ final class EngineCapabilitiesTests: XCTestCase {
             EngineCapabilities.parakeet:       (false, .batchOnly, true,  true),
             EngineCapabilities.appleSpeech:    (false, .all,       true,  false),
             EngineCapabilities.speechAnalyzer: (false, .all,       true,  false),
+            EngineCapabilities.gigaam:         (false, .none,      false, false),
         ]
 
         for engine in allEngines {

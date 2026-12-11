@@ -32,7 +32,7 @@ public enum LanguageResolver {
 
     /// Engines with no speech→English translation path; the single source of
     /// truth for the suppression rule (and the settings UI's translate gate).
-    public static let noTranslateEngines: Set<String> = [appleSpeechEngine, "parakeet", speechAnalyzerEngine]
+    public static let noTranslateEngines: Set<String> = [appleSpeechEngine, "parakeet", speechAnalyzerEngine, "gigaam"]
 
     public static func supportsTranslation(transcriptionEngine: String) -> Bool {
         !noTranslateEngines.contains(transcriptionEngine)
