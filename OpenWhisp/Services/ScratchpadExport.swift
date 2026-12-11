@@ -19,8 +19,8 @@ public enum ScratchpadExport {
 
         public var label: String {
             switch self {
-            case .md:  return "Markdown (.md)"
-            case .txt: return "Plain text (.txt)"
+            case .md:  return String(localized: "Markdown (.md)")
+            case .txt: return String(localized: "Plain text (.txt)")
             }
         }
     }
@@ -66,7 +66,7 @@ public enum ScratchpadExport {
     public static func slugify(_ title: String, limit: Int = 48) -> String {
         // "New note" is the placeholder title, not user content — treat it as empty
         // so an untitled note falls back to the timestamp form.
-        guard title != "New note" else { return "" }
+        guard title != String(localized: "New note") else { return "" }
 
         var out = ""
         var pendingHyphen = false

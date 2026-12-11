@@ -168,7 +168,7 @@ final class ScratchpadWindowController: NSObject, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
-        panel.title = "Scratchpad"
+        panel.title = String(localized: "Scratchpad")
         panel.isReleasedWhenClosed = false
         panel.isFloatingPanel = true
         panel.level = .floating

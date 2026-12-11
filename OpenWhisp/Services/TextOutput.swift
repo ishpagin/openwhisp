@@ -23,10 +23,10 @@ public enum InsertionMode: String {
     /// Human-readable label for the settings picker.
     public var label: String {
         switch self {
-        case .auto:        return "Auto (accessibility, then paste)"
-        case .directAX:    return "Accessibility (no clipboard)"
-        case .paste:       return "Paste (⌘V)"
-        case .appleScript: return "AppleScript keystroke (Electron / VNC / non-QWERTY)"
+        case .auto:        return String(localized: "Auto (accessibility, then paste)")
+        case .directAX:    return String(localized: "Accessibility (no clipboard)")
+        case .paste:       return String(localized: "Paste (⌘V)")
+        case .appleScript: return String(localized: "AppleScript keystroke (Electron / VNC / non-QWERTY)")
         }
     }
 

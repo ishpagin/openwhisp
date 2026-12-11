@@ -63,7 +63,7 @@ struct InsightsPane: View {
                 )
                 StatTile(
                     title: "Speaking speed",
-                    value: summary.wordsPerMinute.map { "\(Int($0.rounded())) wpm" } ?? "—",
+                    value: summary.wordsPerMinute.map { String(localized: "\(Int($0.rounded())) wpm") } ?? "—",
                     symbol: "gauge.with.dots.needle.67percent",
                     tint: .blue
                 )
@@ -229,32 +229,32 @@ struct InsightsPane: View {
 
     private func saveShareCard() {
         guard let png = renderCardPNG() else {
-            shareStatus = "Couldn't render the card."
+            shareStatus = String(localized: "Couldn't render the card.")
             return
         }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.png]
         panel.nameFieldStringValue = "openwhisp-insights.png"
-        panel.prompt = "Save"
-        panel.message = "Save your OpenWhisp insights card"
+        panel.prompt = String(localized: "Save")
+        panel.message = String(localized: "Save your OpenWhisp insights card")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try png.write(to: url)
-            shareStatus = "Saved to \(url.lastPathComponent)."
+            shareStatus = String(localized: "Saved to \(url.lastPathComponent).")
         } catch {
-            shareStatus = "Save failed: \(error.localizedDescription)"
+            shareStatus = String(localized: "Save failed: \(error.localizedDescription)")
         }
     }
 
     private func copyShareCard() {
         guard let png = renderCardPNG(), let image = NSImage(data: png) else {
-            shareStatus = "Couldn't render the card."
+            shareStatus = String(localized: "Couldn't render the card.")
             return
         }
         let pb = NSPasteboard.general
         pb.clearContents()
         pb.writeObjects([image])
-        shareStatus = "Copied the card to your clipboard."
+        shareStatus = String(localized: "Copied the card to your clipboard.")
     }
 
     // MARK: - Formatting helpers
@@ -266,10 +266,10 @@ struct InsightsPane: View {
         "\(Int((f * 100).rounded()))%"
     }
     private func dayCount(_ n: Int) -> String {
-        "\(n) day\(n == 1 ? "" : "s")"
+        n == 1 ? String(localized: "\(n) day") : String(localized: "\(n) days")
     }
     private func dictationCount(_ n: Int) -> String {
-        "\(decimal(n)) dictation\(n == 1 ? "" : "s")"
+        n == 1 ? String(localized: "\(n) dictation") : String(localized: "\(n) dictations")
     }
 }
 
@@ -278,7 +278,7 @@ struct InsightsPane: View {
 /// One compact metric: symbol, big value, small caption. Uniform tiles across the
 /// hero and streak rows.
 private struct StatTile: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
     let symbol: String
     let tint: Color
@@ -301,7 +301,7 @@ private struct StatTile: View {
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.08)))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title): \(value)")
+        .accessibilityLabel(Text(title) + Text(verbatim: ": \(value)"))
     }
 }
 
@@ -393,7 +393,7 @@ struct ShareCard: View {
         .foregroundStyle(.white)
     }
 
-    private func cardMetric(_ value: String, _ label: String) -> some View {
+    private func cardMetric(_ value: String, _ label: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value)
                 .font(.system(size: 30, weight: .bold, design: .rounded))

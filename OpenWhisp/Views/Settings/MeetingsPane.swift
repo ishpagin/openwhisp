@@ -83,7 +83,7 @@ struct MeetingsPane: View {
     /// the provider/server default).
     private var summaryModelPlaceholder: String {
         let resolved = appState.resolvedSummaryModel()
-        return resolved.model.isEmpty ? "Server / provider default" : resolved.model
+        return resolved.model.isEmpty ? String(localized: "Server / provider default") : resolved.model
     }
 
     private var listSection: some View {
@@ -239,7 +239,7 @@ private struct MeetingRow: View {
 
     private var subtitle: String {
         var s = meeting.status.label
-        if meeting.duration > 0 { s += " · \(Int(meeting.duration))s" }
+        if meeting.duration > 0 { s += String(localized: " · \(Int(meeting.duration))s") }
         return s
     }
 

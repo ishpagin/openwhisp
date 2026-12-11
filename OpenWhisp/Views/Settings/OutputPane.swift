@@ -84,7 +84,7 @@ struct OutputPane: View {
     @ViewBuilder
     private var fileTargetConfig: some View {
         HStack {
-            Text(appState.fileOutputPath.isEmpty ? "No file chosen" : appState.fileOutputPath)
+            Text(appState.fileOutputPath.isEmpty ? String(localized: "No file chosen") : appState.fileOutputPath)
                 .font(.caption)
                 .foregroundColor(appState.fileOutputPath.isEmpty ? .secondary : .primary)
                 .lineLimit(1)
@@ -205,8 +205,8 @@ struct OutputPane: View {
     private func chooseOutputFile() {
         let panel = NSSavePanel()
         panel.canCreateDirectories = true
-        panel.prompt = "Choose File"
-        panel.message = "Choose the file to write dictations to (created if it doesn't exist)"
+        panel.prompt = String(localized: "Choose File")
+        panel.message = String(localized: "Choose the file to write dictations to (created if it doesn't exist)")
         panel.nameFieldStringValue = "dictations.md"
         if !appState.fileOutputPath.isEmpty {
             let url = URL(fileURLWithPath: (appState.fileOutputPath as NSString).expandingTildeInPath)
@@ -339,7 +339,7 @@ struct OutputPane: View {
 
             if appState.scriptPostProcessorEnabled {
                 HStack {
-                    Text(appState.scriptPostProcessorPath.isEmpty ? "No script chosen" : appState.scriptPostProcessorPath)
+                    Text(appState.scriptPostProcessorPath.isEmpty ? String(localized: "No script chosen") : appState.scriptPostProcessorPath)
                         .font(.caption)
                         .foregroundColor(appState.scriptPostProcessorPath.isEmpty ? .secondary : .primary)
                         .lineLimit(1)
@@ -373,7 +373,7 @@ struct OutputPane: View {
     }
 
     /// Inline validation of the chosen script path (pure validator + FileManager).
-    private var scriptPathWarning: String? {
+    private var scriptPathWarning: LocalizedStringKey? {
         let path = appState.scriptPostProcessorPath
         switch ScriptPathValidator.validate(
             path,
@@ -391,8 +391,8 @@ struct OutputPane: View {
         panel.allowsMultipleSelection = false
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
-        panel.prompt = "Choose Script"
-        panel.message = "Choose an executable script to post-process the final transcript"
+        panel.prompt = String(localized: "Choose Script")
+        panel.message = String(localized: "Choose an executable script to post-process the final transcript")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         appState.scriptPostProcessorPath = url.path
     }

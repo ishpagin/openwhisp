@@ -21,18 +21,18 @@ enum VoiceIndicatorStyle: String, CaseIterable, Identifiable {
     /// Human label for the Settings picker.
     var displayName: String {
         switch self {
-        case .waveform: return "Waveform"
-        case .bars:     return "Spectral bars"
-        case .orb:      return "Glowing orb"
+        case .waveform: return String(localized: "Waveform")
+        case .bars:     return String(localized: "Spectral bars")
+        case .orb:      return String(localized: "Glowing orb")
         }
     }
 
     /// One-line description shown under the picker.
     var detail: String {
         switch self {
-        case .waveform: return "A smooth mirrored wave that tracks your voice."
-        case .bars:     return "Reactive frequency bars — clear, legible motion."
-        case .orb:      return "A fluid glowing orb that breathes with your voice."
+        case .waveform: return String(localized: "A smooth mirrored wave that tracks your voice.")
+        case .bars:     return String(localized: "Reactive frequency bars — clear, legible motion.")
+        case .orb:      return String(localized: "A fluid glowing orb that breathes with your voice.")
         }
     }
 

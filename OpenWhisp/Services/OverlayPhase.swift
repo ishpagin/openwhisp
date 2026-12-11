@@ -72,7 +72,7 @@ enum OverlayPhase: Equatable {
     /// Lives here so the loading copy is pinned by a core test rather than being
     /// a bare string in the view.
     var loadingCaption: String? {
-        self == .loadingModel ? "Loading model…" : nil
+        self == .loadingModel ? String(localized: "Loading model…") : nil
     }
 
     /// True for both pre-capture phases. Call sites that previously asked

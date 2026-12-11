@@ -33,11 +33,11 @@ enum FinalizingCaption {
         // Prefer the model-load status while the (WhisperKit) engine is preparing —
         // that's the long, hang-looking wait the user needs reassurance through.
         if usesWhisperKit, isLoading(workerStatus) {
-            return "Loading model…"
+            return String(localized: "Loading model…")
         }
 
         let trimmed = statusMessage.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "Finalizing…" : trimmed
+        return trimmed.isEmpty ? String(localized: "Finalizing…") : trimmed
     }
 
     /// True when a worker status string indicates the model is still loading.

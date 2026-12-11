@@ -29,7 +29,7 @@ public enum ParakeetLanguageGate {
         switch ParakeetLanguageHint.baseCode(from: languageSetting) {
         case nil, "en": return nil
         default:
-            return "This Parakeet variant is English-only. Switch the dictation language to English or Auto, pick the Parakeet Multilingual variant, or choose another engine."
+            return String(localized: "This Parakeet variant is English-only. Switch the dictation language to English or Auto, pick the Parakeet Multilingual variant, or choose another engine.")
         }
     }
 }

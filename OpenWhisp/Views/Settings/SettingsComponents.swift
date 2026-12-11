@@ -31,13 +31,21 @@ struct SettingsCallout: View {
     }
 
     let tone: Tone
-    let message: String
-    var actionLabel: String?
+    let message: Text
+    var actionLabel: LocalizedStringKey?
     var action: (() -> Void)?
 
-    init(_ tone: Tone, _ message: String, actionLabel: String? = nil, action: (() -> Void)? = nil) {
+    init(_ tone: Tone, _ message: LocalizedStringKey, actionLabel: LocalizedStringKey? = nil, action: (() -> Void)? = nil) {
+        self.init(tone, text: Text(message), actionLabel: actionLabel, action: action)
+    }
+
+    init(_ tone: Tone, verbatim message: String, actionLabel: LocalizedStringKey? = nil, action: (() -> Void)? = nil) {
+        self.init(tone, text: Text(verbatim: message), actionLabel: actionLabel, action: action)
+    }
+
+    private init(_ tone: Tone, text: Text, actionLabel: LocalizedStringKey?, action: (() -> Void)?) {
         self.tone = tone
-        self.message = message
+        self.message = text
         self.actionLabel = actionLabel
         self.action = action
     }
@@ -47,7 +55,7 @@ struct SettingsCallout: View {
             Image(systemName: tone.symbol)
                 .foregroundColor(tone.color)
                 .accessibilityHidden(true)
-            Text(message)
+            message
                 .font(.callout)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -67,9 +75,9 @@ struct SettingsCallout: View {
 /// choice, output mode, insertion method). Supports disabled-with-reason so
 /// options can be shown-disabled instead of hidden (spec principle 4).
 struct SelectableRow: View {
-    let title: String
-    var subtitle: String?
-    var badge: String?
+    let title: LocalizedStringKey
+    var subtitle: LocalizedStringKey?
+    var badge: LocalizedStringKey?
     let isSelected: Bool
     var isEnabled: Bool = true
     let onSelect: () -> Void
@@ -136,7 +144,7 @@ struct ModelRow: View {
     var downloadDisabled: Bool = false
     var onDelete: (() -> Void)?
     var deleteDisabled: Bool = false
-    var deleteDisabledReason: String?
+    var deleteDisabledReason: LocalizedStringKey?
 
     @State private var hovering = false
 
@@ -149,7 +157,7 @@ struct ModelRow: View {
                         .imageScale(.large)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(isSelected ? "\(title), selected" : "Select \(title)")
+                .accessibilityLabel(isSelected ? Text("\(title), selected") : Text("Select \(title)"))
             }
 
             VStack(alignment: .leading, spacing: 2) {
@@ -242,10 +250,12 @@ struct ModelRow: View {
 // MARK: - Permission row
 
 /// Status dot + status *word* (never color alone) + one trailing action.
+/// `statusLabel` stays the English value AppState compares against; it is
+/// translated only when shown.
 struct PermissionRow: View {
-    let name: String
+    let name: LocalizedStringKey
     let statusLabel: String
-    var actionLabel: String?
+    var actionLabel: LocalizedStringKey?
     var action: (() -> Void)?
 
     private var granted: Bool { statusLabel == "Granted" }
@@ -259,7 +269,7 @@ struct PermissionRow: View {
                     .fill(granted ? Color.green : Color.orange)
                     .frame(width: 8, height: 8)
                     .accessibilityHidden(true)
-                Text(statusLabel)
+                Text(LocalizedStringKey(statusLabel))
                     .foregroundColor(granted ? .green : .orange)
             }
             if let actionLabel, let action, !granted {
@@ -267,7 +277,7 @@ struct PermissionRow: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(name): \(statusLabel)")
+        .accessibilityLabel(Text(name) + Text(verbatim: ": ") + Text(LocalizedStringKey(statusLabel)))
     }
 }
 
@@ -304,7 +314,7 @@ struct TestResultLine: View {
 /// draft as a chip; each chip has a remove button.
 struct TokenField: View {
     @Binding var tokens: [String]
-    var placeholder: String
+    var placeholder: LocalizedStringKey
     var isEnabled: Bool = true
 
     @State private var draft: String = ""
@@ -401,12 +411,13 @@ struct WrapLayout: Layout {
 
 /// Consistent caption text used as an explanatory footnote inside sections.
 struct SettingsFootnote: View {
-    let text: String
+    let text: Text
 
-    init(_ text: String) { self.text = text }
+    init(_ key: LocalizedStringKey) { text = Text(key) }
+    init(verbatim string: String) { text = Text(verbatim: string) }
 
     var body: some View {
-        Text(text)
+        text
             .font(.caption)
             .foregroundColor(.secondary)
             .fixedSize(horizontal: false, vertical: true)
@@ -415,11 +426,11 @@ struct SettingsFootnote: View {
 
 /// A toggle with a caption subtitle underneath — the standard control+why row.
 struct SubtitledToggle: View {
-    let title: String
-    let subtitle: String?
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey?
     @Binding var isOn: Bool
 
-    init(_ title: String, subtitle: String? = nil, isOn: Binding<Bool>) {
+    init(_ title: LocalizedStringKey, subtitle: LocalizedStringKey? = nil, isOn: Binding<Bool>) {
         self.title = title
         self.subtitle = subtitle
         self._isOn = isOn

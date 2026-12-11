@@ -44,11 +44,11 @@ public enum RefinePreset: String, Codable, CaseIterable, Equatable {
     /// Human-facing label for the Profiles-pane picker.
     public var displayLabel: String {
         switch self {
-        case .verbatim:       return "Verbatim"
-        case .minimalCleanup: return "Minimal"
-        case .casual:         return "Casual"
-        case .formal:         return "Formal"
-        case .custom:         return "Custom"
+        case .verbatim:       return String(localized: "Verbatim")
+        case .minimalCleanup: return String(localized: "Minimal")
+        case .casual:         return String(localized: "Casual")
+        case .formal:         return String(localized: "Formal")
+        case .custom:         return String(localized: "Custom")
         }
     }
 

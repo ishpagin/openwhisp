@@ -69,7 +69,7 @@ struct DictationPane: View {
                 Text("Activation")
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
-                    SettingsFootnote(appState.hotkeyHelpText + ". Some apps intercept the Fn key — switch to Control + Space if it doesn't respond.")
+                    SettingsFootnote("\(appState.hotkeyHelpText). Some apps intercept the Fn key — switch to Control + Space if it doesn't respond.")
                     if appState.hotkeyMode == "toggle" {
                         SettingsFootnote("Hands-free: tap the key to start dictating, tap again (or press Esc) to stop. The mic stays live in between.")
                     } else {
@@ -197,7 +197,7 @@ struct DictationPane: View {
     }
 
     /// User-facing warning for a custom-trigger conflict.
-    static func conflictMessage(_ conflict: DictationTrigger.Conflict) -> String {
+    static func conflictMessage(_ conflict: DictationTrigger.Conflict) -> LocalizedStringKey {
         switch conflict {
         case .bareKey:
             return "This is a single typing key with no modifier — it would fire every time you type it. Add a modifier (⌃ ⌥ ⌘) or pick a different key."

@@ -257,7 +257,7 @@ struct OverlayView: View {
     /// they don't answer into a dead mic and lose their first words. Takes
     /// precedence over the generic arming cue.
     private var readingQuestionCaption: String? {
-        appState.agentDictateReadingQuestion ? "Reading question — please wait" : nil
+        appState.agentDictateReadingQuestion ? String(localized: "Reading question — please wait") : nil
     }
 
     /// MAK-76: during an agent-initiated session the dictation hotkey is a manual
@@ -270,7 +270,7 @@ struct OverlayView: View {
               !appState.agentDictateReadingQuestion,
               !appState.agentDictateConfirming else { return nil }
         switch phase {
-        case .listening, .speaking: return "Tap key to finish"
+        case .listening, .speaking: return String(localized: "Tap key to finish")
         case .arming, .loadingModel, .finalizing, .error: return nil
         }
     }
@@ -278,7 +278,7 @@ struct OverlayView: View {
     /// MAK-76: the post-auto-stop confirm/append window (autoSubmit off). Invite
     /// the user to add more or wait for the answer to submit.
     private var agentConfirmCaption: String? {
-        appState.agentDictateConfirming ? "Tap key to add more, or wait to submit" : nil
+        appState.agentDictateConfirming ? String(localized: "Tap key to add more, or wait to submit") : nil
     }
 
     /// While arming, tell the user capture isn't live yet so they don't speak into
@@ -290,7 +290,7 @@ struct OverlayView: View {
         // MAK-94: name the actual wait during a cold model load. The copy comes
         // from the (tested) core phase so the view holds no loose strings.
         if let loading = phase.loadingCaption { return loading }
-        return phase == .arming ? "Starting — wait to speak" : nil
+        return phase == .arming ? String(localized: "Starting — wait to speak") : nil
     }
 
     /// Hands-free lock accent — a warm green, distinct from the cyan "speaking"
@@ -314,7 +314,7 @@ struct OverlayView: View {
     /// The lock caption: tells the user the session is held open and how to end
     /// it. Rendered under the pill, in the green lock accent.
     private var lockCaption: String? {
-        lockAffordanceActive ? "Hands-free — tap key or Esc to stop" : nil
+        lockAffordanceActive ? String(localized: "Hands-free — tap key or Esc to stop") : nil
     }
 
     /// During finalization (recording stopped, transcribing), show a status caption
@@ -667,7 +667,7 @@ struct OverlayView: View {
             VStack(alignment: .leading, spacing: 5) {
                 // Who's asking — quiet, uppercase, small (same treatment as the
                 // transcript's phase caption). Amber only while waiting.
-                Text("\(appState.agentDictateClientLabel ?? "An agent") asks")
+                Text("\(appState.agentDictateClientLabel ?? String(localized: "An agent")) asks")
                     .font(.system(size: 10, weight: .semibold))
                     .textCase(.uppercase)
                     .foregroundColor(agentWaitingActive ? Self.agentWaitAccent.opacity(0.9) : .white.opacity(0.55))
@@ -912,7 +912,7 @@ struct OverlayView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .lineLimit(2)
-        .accessibilityLabel("Refine instruction: \(refineInstructionText.isEmpty ? "listening" : refineInstructionText)")
+        .accessibilityLabel("Refine instruction: \(refineInstructionText.isEmpty ? String(localized: "listening") : refineInstructionText)")
     }
 }
 

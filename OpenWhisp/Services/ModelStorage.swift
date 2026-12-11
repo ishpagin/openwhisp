@@ -18,11 +18,11 @@ enum ModelStorage {
 
         var displayName: String {
             switch self {
-            case .whisperKit: return "WhisperKit (CoreML)"
-            case .whisperCpp: return "Whisper Local (whisper.cpp)"
-            case .bundledLLM: return "Built-in LLM"
-            case .parakeet: return "Parakeet (CoreML)"
-            case .gigaam: return "GigaAM (CoreML)"
+            case .whisperKit: return String(localized: "WhisperKit (CoreML)")
+            case .whisperCpp: return String(localized: "Whisper Local (whisper.cpp)")
+            case .bundledLLM: return String(localized: "Built-in LLM")
+            case .parakeet: return String(localized: "Parakeet (CoreML)")
+            case .gigaam: return String(localized: "GigaAM (CoreML)")
             }
         }
     }
@@ -74,10 +74,10 @@ enum ModelStorage {
     /// FluidAudio repo) fall back to the raw folder name so nothing is hidden.
     static func parakeetRepoLabel(forFolder folder: String) -> String {
         switch folder {
-        case "parakeet-tdt-0.6b-v3":     return "Parakeet TDT v3 (batch, 25 languages)"
-        case "parakeet-unified-en-0.6b": return "Parakeet Unified (English streaming)"
-        case "parakeet-eou-streaming":   return "Parakeet EOU (English streaming, light)"
-        case "nemotron-multilingual":    return "Parakeet Multilingual (streaming, ~40 languages)"
+        case "parakeet-tdt-0.6b-v3":     return String(localized: "Parakeet TDT v3 (batch, 25 languages)")
+        case "parakeet-unified-en-0.6b": return String(localized: "Parakeet Unified (English streaming)")
+        case "parakeet-eou-streaming":   return String(localized: "Parakeet EOU (English streaming, light)")
+        case "nemotron-multilingual":    return String(localized: "Parakeet Multilingual (streaming, ~40 languages)")
         default:                          return folder
         }
     }

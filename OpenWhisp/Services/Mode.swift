@@ -234,11 +234,11 @@ public enum Tone: String, Codable, CaseIterable, Equatable {
     /// Human-facing label for the Settings picker.
     public var label: String {
         switch self {
-        case .formal:       return "Formal"
-        case .casual:       return "Casual"
-        case .legal:        return "Legal"
-        case .chat:         return "Chat"
-        case .personalized: return "Personalized Style"
+        case .formal:       return String(localized: "Formal")
+        case .casual:       return String(localized: "Casual")
+        case .legal:        return String(localized: "Legal")
+        case .chat:         return String(localized: "Chat")
+        case .personalized: return String(localized: "Personalized Style")
         }
     }
 

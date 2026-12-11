@@ -194,10 +194,10 @@ private struct JobRow: View {
     }
 
     private var subtitle: String {
-        if job.stage == .failed { return "Failed" }
+        if job.stage == .failed { return String(localized: "Failed") }
         var s = job.stage.label
-        if job.durationSeconds > 0 { s += " · \(Int(job.durationSeconds))s" }
-        if job.fromWatchFolder { s += " · watched" }
+        if job.durationSeconds > 0 { s += String(localized: " · \(Int(job.durationSeconds))s") }
+        if job.fromWatchFolder { s += String(localized: " · watched") }
         return s
     }
 

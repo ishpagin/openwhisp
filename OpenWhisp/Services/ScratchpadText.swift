@@ -74,7 +74,7 @@ public enum ScratchpadText {
             .lazy
             .map { strippingMarkdown(line: String($0)) }
             .first(where: { !$0.isEmpty }) ?? ""
-        if line.isEmpty { return "New note" }
+        if line.isEmpty { return String(localized: "New note") }
         return capped(line, limit: limit)
     }
 
@@ -108,9 +108,9 @@ public enum ScratchpadText {
     public static func provenanceLine(_ note: ScratchpadNote?) -> String {
         guard let note else { return "" }
         var parts: [String] = []
-        if let d = note.lastDictatedAt { parts.append("dictated \(timeFormatter.string(from: d))") }
-        if let t = note.lastTypedAt { parts.append("typed \(timeFormatter.string(from: t))") }
-        if parts.isEmpty { return "New note" }
+        if let d = note.lastDictatedAt { parts.append(String(localized: "dictated \(timeFormatter.string(from: d))")) }
+        if let t = note.lastTypedAt { parts.append(String(localized: "typed \(timeFormatter.string(from: t))")) }
+        if parts.isEmpty { return String(localized: "New note") }
         let line = parts.joined(separator: " · ")
         return line.prefix(1).uppercased() + line.dropFirst()
     }
@@ -129,10 +129,10 @@ public enum ScratchpadText {
     /// Accessibility label for the origin glyph (VoiceOver reads this, not the symbol).
     public static func originLabel(_ origin: ScratchpadNote.Origin) -> String {
         switch origin {
-        case .dictated: return "Dictated"
-        case .typed:    return "Typed"
-        case .mixed:    return "Dictated and typed"
-        case .empty:    return "Empty"
+        case .dictated: return String(localized: "Dictated")
+        case .typed:    return String(localized: "Typed")
+        case .mixed:    return String(localized: "Dictated and typed")
+        case .empty:    return String(localized: "Empty")
         }
     }
 

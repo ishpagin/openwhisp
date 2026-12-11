@@ -59,10 +59,10 @@ public enum EnginePurposeRouter {
             availableEngines.contains($0) && EngineCapabilities.capabilities(for: $0).translation
         }) else {
             return .unavailable(reason:
-                "\(currentName) can't translate speech to English, and no translation-capable engine is available. Transcribing in the spoken language instead.")
+                String(localized: "\(currentName) can't translate speech to English, and no translation-capable engine is available. Transcribing in the spoken language instead."))
         }
         let targetName = EngineCapabilities.displayName(transcriptionEngine: target)
         return .reroute(to: target, disclosure:
-            "\(currentName) can't translate speech to English, so this request uses \(targetName).")
+            String(localized: "\(currentName) can't translate speech to English, so this request uses \(targetName)."))
     }
 }

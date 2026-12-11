@@ -20,9 +20,9 @@ enum MediaFileDecoder {
 
         var errorDescription: String? {
             switch self {
-            case .noAudioTrack: return "The file has no audio track to transcribe."
-            case .readFailed(let m): return "Couldn't read the audio: \(m)"
-            case .exportFailed(let m): return "Couldn't decode the audio: \(m)"
+            case .noAudioTrack: return String(localized: "The file has no audio track to transcribe.")
+            case .readFailed(let m): return String(localized: "Couldn't read the audio: \(m)")
+            case .exportFailed(let m): return String(localized: "Couldn't decode the audio: \(m)")
             }
         }
     }

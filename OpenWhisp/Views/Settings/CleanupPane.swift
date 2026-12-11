@@ -452,7 +452,7 @@ struct CleanupPane: View {
 
     /// One-line description of what a cleanup tier does, shown under the dial.
     /// Mirrors the tier semantics in `CleanupIntensity.systemPrompt`.
-    private func cleanupIntensityDescription(_ intensity: CleanupIntensity) -> String {
+    private func cleanupIntensityDescription(_ intensity: CleanupIntensity) -> LocalizedStringKey {
         switch intensity {
         case .none:
             return "Off — insert the raw transcript exactly as dictated. No AI pass; highest fidelity and fully offline."
@@ -465,13 +465,15 @@ struct CleanupPane: View {
         }
     }
 
+    // translationStatus is set already localized, so compare in the same language.
     private var translationStatusIsGood: Bool {
-        ["Built-in model working", "Server reachable", "OpenAI key valid",
-         "Local LLM reachable", "Rephrased", "Improved",
-         "Agent CLI working"].contains(appState.translationStatus)
+        [String(localized: "Built-in model working"), String(localized: "Server reachable"),
+         String(localized: "OpenAI key valid"), String(localized: "Local LLM reachable"),
+         String(localized: "Rephrased"), String(localized: "Improved"),
+         String(localized: "Agent CLI working")].contains(appState.translationStatus)
     }
 
-    private var providerDescription: String {
+    private var providerDescription: LocalizedStringKey {
         switch appState.llmProvider {
         case "bundled":
             return "Runs a small model fully on-device — nothing leaves your Mac, no setup or server needed. The model downloads once."
@@ -597,7 +599,7 @@ struct CleanupPane: View {
                 appState.retryLLMModelDownload()
             }
         } else if appState.bundledLLMModelInstalled && appState.bundledLLMRuntimeAvailable {
-            TestResultLine(text: "Active — ready (offline)", isGood: true)
+            TestResultLine(text: String(localized: "Active — ready (offline)"), isGood: true)
         } else {
             HStack {
                 Button("Download") { appState.ensureLLMModelExists() }
@@ -623,7 +625,7 @@ struct CleanupPane: View {
 
         // The chosen preset's one-line description (what it actually runs).
         if let preset = AgentCLIProvider.preset(id: appState.agentCLIPreset) {
-            SettingsFootnote(preset.detail)
+            SettingsFootnote(verbatim: preset.detail)
         }
 
         // Custom preset: the user supplies the command + fixed args themselves.

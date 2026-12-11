@@ -96,7 +96,7 @@ final class AgentConsentWindowController: NSObject, NSWindowDelegate {
         let hosting = NSHostingController(rootView: view)
         let win = NSWindow(contentViewController: hosting)
         win.styleMask = [.titled, .closable]
-        win.title = "OpenWhisp — Agent Request"
+        win.title = String(localized: "OpenWhisp — Agent Request")
         win.isReleasedWhenClosed = false
         win.delegate = self
         win.center()
@@ -182,7 +182,7 @@ private struct AgentConsentView: View {
                 Button(role: .destructive) { onChoice(.deny) } label: {
                     // Deny is per-scope — promising to "block this client" here
                     // would be false (other capabilities still prompt separately).
-                    label("Deny", "Block \(scope.noun.lowercased()) for this client")
+                    label("Deny", "Block for this client: \(scope.noun.lowercased())")
                 }
             }
             .buttonStyle(.bordered)
@@ -196,10 +196,10 @@ private struct AgentConsentView: View {
     /// The client name, sanitized for display: single line, trimmed, capped.
     private var displayName: String {
         let capped = BridgeWire.sanitizedForDisplay(clientName, maxLength: 60)
-        return capped.isEmpty ? "An agent" : capped
+        return capped.isEmpty ? String(localized: "An agent") : capped
     }
 
-    private func label(_ title: String, _ subtitle: String) -> some View {
+    private func label(_ title: LocalizedStringKey, _ subtitle: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(title)
             Text(subtitle).font(.caption).foregroundColor(.secondary)

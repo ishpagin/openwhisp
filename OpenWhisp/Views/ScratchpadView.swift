@@ -28,7 +28,7 @@ struct ScratchpadView: View {
         }
         .frame(minWidth: 460, minHeight: 260)
         .confirmationDialog(
-            "Delete “\(pendingDelete.map { ScratchpadText.listTitle(for: $0.text) } ?? "")”?",
+            Text("Delete “\(pendingDelete.map { ScratchpadText.listTitle(for: $0.text) } ?? "")”?"),
             isPresented: Binding(get: { pendingDelete != nil },
                                  set: { if !$0 { pendingDelete = nil } }),
             presenting: pendingDelete
@@ -302,9 +302,9 @@ struct ScratchpadView: View {
             }
             Spacer()
             // MAK-99: the AI action's outcome. A rejected result reads
-            // "Kept original — <reason>" and the note is untouched.
+            // "Kept original: <reason>" and the note is untouched.
             if !model.aiStatus.isEmpty {
-                Label(model.aiStatus, systemImage: model.aiStatus.hasPrefix("Kept original")
+                Label(model.aiStatus, systemImage: model.aiStatus.hasPrefix(ScratchpadModel.keptOriginalPrefix)
                       ? "exclamationmark.triangle" : "checkmark.circle")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
@@ -737,17 +737,14 @@ struct ScratchpadAISettingsView: View {
     /// rather than mysterious (the MeetingsPane trick).
     private var modelPlaceholder: String {
         let resolved = ScratchpadWindowController.resolvedAIModel()
-        return resolved.model.isEmpty ? "Server / provider default" : resolved.model
+        return resolved.model.isEmpty ? String(localized: "Server / provider default") : resolved.model
     }
 
     private var footnote: String {
         let resolved = ScratchpadWindowController.resolvedAIModel()
-        let privacy = resolved.isLocal
-            ? "Notes stay on this Mac."
-            : "Note text is sent to this cloud provider when you run an action."
-        return "Dictation cleanup favors a small, fast model. Scratchpad actions run "
-            + "only when you ask, over a whole note, so they can afford a larger one. "
-            + privacy
+        return resolved.isLocal
+            ? String(localized: "Dictation cleanup favors a small, fast model. Scratchpad actions run only when you ask, over a whole note, so they can afford a larger one. Notes stay on this Mac.")
+            : String(localized: "Dictation cleanup favors a small, fast model. Scratchpad actions run only when you ask, over a whole note, so they can afford a larger one. Note text is sent to this cloud provider when you run an action.")
     }
 }
 
@@ -756,9 +753,9 @@ struct ScratchpadAISettingsView: View {
 /// A minimal stand-in for `ContentUnavailableView` (macOS 14+) that also reads
 /// correctly on the app's macOS 15 floor without version-gating the call site.
 private struct ContentUnavailableViewCompat: View {
-    let title: String
+    let title: LocalizedStringKey
     let systemImage: String
-    let message: String
+    let message: LocalizedStringKey
 
     var body: some View {
         VStack(spacing: 6) {

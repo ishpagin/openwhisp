@@ -103,8 +103,8 @@ struct DictationTrigger: Equatable {
     /// Human-readable shortcut, e.g. "⌃Space", "Fn (Globe)", "⌥⌘R".
     var displayName: String {
         // Preset niceties first.
-        if self == .fn { return "Fn (Globe)" }
-        if self == .controlSpace { return "Control + Space" }
+        if self == .fn { return String(localized: "Fn (Globe)") }
+        if self == .controlSpace { return String(localized: "Control + Space") }
 
         let mods = modifiers.glyphs
         guard let keyCode else {
@@ -112,7 +112,7 @@ struct DictationTrigger: Equatable {
             let names = TriggerModifiers.displayOrder
                 .filter { modifiers.contains($0.0) }
                 .map { $0.2 }
-            return names.isEmpty ? "None" : names.joined(separator: " + ")
+            return names.isEmpty ? String(localized: "None") : names.joined(separator: " + ")
         }
         let key = Self.keyName(for: keyCode)
         return mods.isEmpty ? key : "\(mods)\(key)"
@@ -199,18 +199,18 @@ struct DictationTrigger: Equatable {
     /// Common macOS shortcuts a trigger must not steal. Not exhaustive — the
     /// worst offenders that would make the Mac unusable if swallowed.
     private static let reservedShortcuts: [(Int64, TriggerModifiers, String)] = [
-        (0x31, .command,             "Spotlight (⌘Space)"),
-        (0x30, .command,             "App Switcher (⌘Tab)"),
-        (0x0C, .command,             "Quit (⌘Q)"),
-        (0x0D, .command,             "Close Window (⌘W)"),
-        (0x08, .command,             "Copy (⌘C)"),
-        (0x09, .command,             "Paste (⌘V)"),
-        (0x07, .command,             "Cut (⌘X)"),
-        (0x00, .command,             "Select All (⌘A)"),
-        (0x06, .command,             "Undo (⌘Z)"),
+        (0x31, .command,             String(localized: "Spotlight (⌘Space)")),
+        (0x30, .command,             String(localized: "App Switcher (⌘Tab)")),
+        (0x0C, .command,             String(localized: "Quit (⌘Q)")),
+        (0x0D, .command,             String(localized: "Close Window (⌘W)")),
+        (0x08, .command,             String(localized: "Copy (⌘C)")),
+        (0x09, .command,             String(localized: "Paste (⌘V)")),
+        (0x07, .command,             String(localized: "Cut (⌘X)")),
+        (0x00, .command,             String(localized: "Select All (⌘A)")),
+        (0x06, .command,             String(localized: "Undo (⌘Z)")),
         // NOTE: Force Quit (⌘⌥Esc) is covered by the blanket Esc check in
         // `conflict` — every Esc-keyed binding is rejected as `.escapeKey`.
-        (0x31, [.command, .option],  "Spotlight window search"),
+        (0x31, [.command, .option],  String(localized: "Spotlight window search")),
     ]
 
     /// True when the trigger would collide with the refine key. The refine key is

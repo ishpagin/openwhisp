@@ -59,14 +59,14 @@ public enum EngineReadiness: Equatable {
             return nil
         case .downloading(let progress):
             guard let progress, progress.isFinite, progress > 0 else {
-                return "Downloading \(modelLabel)…"
+                return String(localized: "Downloading \(modelLabel)…")
             }
             let percent = Int((min(max(progress, 0), 1) * 100).rounded())
-            return "Downloading \(modelLabel)… \(percent)%"
+            return String(localized: "Downloading \(modelLabel)… \(percent)%")
         case .loading:
-            return "Loading \(modelLabel)…"
+            return String(localized: "Loading \(modelLabel)…")
         case .failed(let reason):
-            return "Model unavailable — \(reason)"
+            return String(localized: "Model unavailable — \(reason)")
         }
     }
 }

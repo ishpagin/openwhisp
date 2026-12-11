@@ -39,9 +39,9 @@ struct ModelsPane: View {
     // metadata. large-v3-turbo stays the recommended tier (near large-v3
     // accuracy at ~2.3–4× the speed; see docs/ASR_ALTERNATIVES.md).
     private static let whisperCppTiers: [(tier: String, model: String, size: String, detail: String)] = [
-        ("Fast",     "base",           "147 MB", "Quick notes; lower accuracy."),
-        ("Balanced", "small",          "464 MB", "Good all-rounder."),
-        ("Accurate", "large-v3-turbo", "1.5 GB", "Most accurate, still fast on Apple Silicon."),
+        (String(localized: "Fast"), "base", "147 MB", String(localized: "Quick notes; lower accuracy.")),
+        (String(localized: "Balanced"), "small", "464 MB", String(localized: "Good all-rounder.")),
+        (String(localized: "Accurate"), "large-v3-turbo", "1.5 GB", String(localized: "Most accurate, still fast on Apple Silicon.")),
     ]
 
     var body: some View {
@@ -79,7 +79,7 @@ struct ModelsPane: View {
                 if let error = appState.removeModel(item) {
                     storageMessage = error
                 } else {
-                    storageMessage = "Removed \(item.label)."
+                    storageMessage = String(localized: "Removed \(item.label).")
                 }
                 gigaam.refresh()
                 refreshStorage()
@@ -148,7 +148,7 @@ struct ModelsPane: View {
             // Never change state silently: switching to WhisperKit while "Type
             // live" was on snaps the output mode, and this says so.
             if let notice = appState.engineSwitchNotice {
-                SettingsCallout(.info, notice, actionLabel: "OK") {
+                SettingsCallout(.info, verbatim: notice, actionLabel: "OK") {
                     appState.engineSwitchNotice = nil
                 }
             }
@@ -204,8 +204,8 @@ struct ModelsPane: View {
                     inFlightVariants: appState.parakeetInFlightVariants
                 )
                 SelectableRow(
-                    title: variant.name,
-                    subtitle: parakeetSubtitle(for: variant, state: state),
+                    title: LocalizedStringKey(variant.name),
+                    subtitle: LocalizedStringKey(parakeetSubtitle(for: variant, state: state)),
                     isSelected: appState.parakeetVariant == variant.id
                 ) { appState.parakeetVariant = variant.id }
             }
@@ -311,7 +311,7 @@ struct ModelsPane: View {
         Section {
             ModelRow(
                 title: GigaAMFiles.label,
-                subtitle: "Sber GigaAM v3, end-to-end CTC on the Neural Engine.",
+                subtitle: String(localized: "Sber GigaAM v3, end-to-end CTC on the Neural Engine."),
                 sizeText: "422 MB",
                 isSelected: true,
                 accessory: gigaam.isDownloading ? .downloading(gigaam.progress)
@@ -320,7 +320,7 @@ struct ModelsPane: View {
                 downloadDisabled: gigaam.isDownloading
             )
             if !gigaam.status.isEmpty {
-                SettingsFootnote(gigaam.status)
+                SettingsFootnote(verbatim: gigaam.status)
             }
         } header: {
             Text("Model")
@@ -419,7 +419,7 @@ struct ModelsPane: View {
             }
 
             if !appState.whisperKitDownloadStatus.isEmpty {
-                SettingsFootnote(appState.whisperKitDownloadStatus)
+                SettingsFootnote(verbatim: appState.whisperKitDownloadStatus)
             }
         } header: {
             Text("Model")
@@ -433,11 +433,11 @@ struct ModelsPane: View {
     private static func whisperKitTierInfo(_ model: String) -> (title: String, subtitle: String) {
         switch model {
         case "openai_whisper-small":
-            return ("Balanced", "Small · multilingual — best balance for streaming.")
+            return (String(localized: "Balanced"), String(localized: "Small · multilingual — best balance for streaming."))
         case "openai_whisper-tiny.en":
-            return ("Fast", "Tiny · English only — fastest, no Russian.")
+            return (String(localized: "Fast"), String(localized: "Tiny · English only — fastest, no Russian."))
         case "openai_whisper-large-v3-turbo", "openai_whisper-large-v3-v20240930_turbo_632MB":
-            return ("Accurate", "Large v3 Turbo · most accurate; very slow first load.")
+            return (String(localized: "Accurate"), String(localized: "Large v3 Turbo · most accurate; very slow first load."))
         default:
             let info = WhisperKitModelCatalog.displayInfo(for: model)
             return (info.label, info.hint ?? "")
@@ -551,7 +551,7 @@ struct ModelsPane: View {
             }
 
             if !storageMessage.isEmpty {
-                SettingsFootnote(storageMessage)
+                SettingsFootnote(verbatim: storageMessage)
             }
         } header: {
             Text("Storage")
@@ -569,7 +569,7 @@ struct ModelsPane: View {
     private func confirmDelete(pathSuffix: String) {
         refreshStorage()
         guard let item = storageItems.first(where: { $0.path.hasSuffix(pathSuffix) }) else {
-            storageMessage = "That model isn't on disk."
+            storageMessage = String(localized: "That model isn't on disk.")
             return
         }
         storageDeleteTarget = item

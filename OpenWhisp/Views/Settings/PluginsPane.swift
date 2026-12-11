@@ -35,9 +35,7 @@ struct PluginsPane: View {
 
     private var introSection: some View {
         Section {
-            SettingsFootnote(
-                "Plugins are optional add-ons. Each one you enable gets its own window, "
-                + "reachable from the menu bar under Plugins. They're off until you turn them on.")
+            SettingsFootnote("Plugins are optional add-ons. Each one you enable gets its own window, reachable from the menu bar under Plugins. They're off until you turn them on.")
         } header: {
             Text("Plugins")
         }
@@ -48,9 +46,7 @@ struct PluginsPane: View {
             Text("No plugins are available in this build.")
                 .foregroundStyle(.secondary)
         } footer: {
-            SettingsFootnote(
-                "Plugins ship with OpenWhisp by default. This build was made with "
-                + "PLUGINS=0, which leaves them out entirely.")
+            SettingsFootnote("Plugins ship with OpenWhisp by default. This build was made with PLUGINS=0, which leaves them out entirely.")
         }
     }
 
@@ -58,8 +54,8 @@ struct PluginsPane: View {
     private func pluginSection(_ plugin: PluginDiscovery.Discovered) -> some View {
         Section {
             SubtitledToggle(
-                plugin.manifest.name,
-                subtitle: plugin.manifest.summary,
+                LocalizedStringKey(plugin.manifest.name),
+                subtitle: LocalizedStringKey(plugin.manifest.summary),
                 isOn: Binding(
                     get: { host.isEnabled(plugin.id) },
                     set: { host.setEnabled($0, for: plugin.id) })
@@ -69,20 +65,20 @@ struct PluginsPane: View {
             // Honest about what this build can actually run: an external plugin is
             // listed so the user knows it was found, but there is no loader yet.
             if let reason = plugin.unavailableReason {
-                SettingsCallout(.warning, reason)
+                SettingsCallout(.warning, verbatim: reason)
             }
 
             // The app is local-first. A plugin that reaches out says so, right next
             // to the switch that turns it on.
             if let disclosure = plugin.manifest.networkDisclosure {
-                SettingsCallout(.info, disclosure)
+                SettingsCallout(.info, verbatim: disclosure)
             }
 
             // The clipboard is a bigger privacy fact than a network host — it routinely
             // holds passwords, tokens, and other people's messages — so a plugin that
             // receives it discloses that in the same place, before the user enables it.
             if let disclosure = plugin.manifest.clipboardDisclosure {
-                SettingsCallout(.info, disclosure)
+                SettingsCallout(.info, verbatim: disclosure)
             }
 
             // Where to find it, and the shortcut that opens it. A shortcut the
@@ -99,9 +95,11 @@ struct PluginsPane: View {
         } header: {
             Label(plugin.manifest.name, systemImage: plugin.manifest.symbol)
         } footer: {
-            SettingsFootnote(
-                "Version \(plugin.manifest.version) · "
-                + (plugin.source == .builtIn ? "Built in" : "Installed"))
+            if plugin.source == .builtIn {
+                SettingsFootnote("Version \(plugin.manifest.version) · Built in")
+            } else {
+                SettingsFootnote("Version \(plugin.manifest.version) · Installed")
+            }
         }
     }
 
@@ -114,8 +112,8 @@ struct PluginsPane: View {
     private func shortcutSubtitle(for plugin: PluginDiscovery.Discovered) -> String {
         let granted = PluginKeyEquivalent.assign(
             requests: host.activePlugins.map { ($0.id, $0.manifest.keyEquivalent) })
-        guard let key = granted[plugin.id] else { return "Plugins › \(plugin.manifest.name)" }
-        return "Plugins › \(plugin.manifest.name)  ⌘\(key.uppercased())"
+        guard let key = granted[plugin.id] else { return String(localized: "Plugins › \(plugin.manifest.name)") }
+        return String(localized: "Plugins › \(plugin.manifest.name)  ⌘\(key.uppercased())")
     }
 
     /// A plugin's own configuration surface.
@@ -131,10 +129,7 @@ struct PluginsPane: View {
                 Text("Follows Settings → Cleanup")
                     .foregroundStyle(.secondary)
             }
-            SettingsFootnote(
-                "The meme generator uses your configured cleanup model to turn a spoken "
-                + "description into a template choice and captions. Captions are drawn on "
-                + "your Mac — only the blank template image is downloaded.")
+            SettingsFootnote("The meme generator uses your configured cleanup model to turn a spoken description into a template choice and captions. Captions are drawn on your Mac — only the blank template image is downloaded.")
         }
     }
 
@@ -153,10 +148,7 @@ struct PluginsPane: View {
         } header: {
             Text("Installing plugins")
         } footer: {
-            SettingsFootnote(
-                "Drop a plugin folder containing manifest.json here and reopen this pane to "
-                + "see it listed. Installed plugins are listed but can't be loaded yet — "
-                + "only plugins that ship with the app can run.")
+            SettingsFootnote("Drop a plugin folder containing manifest.json here and reopen this pane to see it listed. Installed plugins are listed but can't be loaded yet — only plugins that ship with the app can run.")
         }
     }
 }

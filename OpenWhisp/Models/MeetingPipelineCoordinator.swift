@@ -6,7 +6,7 @@ enum MeetingSummarizeError: LocalizedError {
     case unavailable
     var errorDescription: String? {
         switch self {
-        case .unavailable: return "The app is unavailable to summarize right now."
+        case .unavailable: return String(localized: "The app is unavailable to summarize right now.")
         }
     }
 }
@@ -122,11 +122,11 @@ final class MeetingPipelineCoordinator: ObservableObject {
 
     static func providerDisplayName(_ id: String) -> String {
         switch id {
-        case "bundled":  return "the on-device model"
-        case "local":    return "your self-hosted server"
+        case "bundled":  return String(localized: "the on-device model")
+        case "local":    return String(localized: "your self-hosted server")
         case "openai":   return "OpenAI"
-        case "agentCLI": return "your agent CLI"
-        default:         return "your configured provider"
+        case "agentCLI": return String(localized: "your agent CLI")
+        default:         return String(localized: "your configured provider")
         }
     }
 
@@ -190,7 +190,7 @@ final class MeetingPipelineCoordinator: ObservableObject {
                 try? FileManager.default.removeItem(at: recording.wavURL)
             }
         } catch {
-            meeting.status = .failed(reason: "Couldn't store recording: \(error.localizedDescription)")
+            meeting.status = .failed(reason: String(localized: "Couldn't store recording: \(error.localizedDescription)"))
             persist(meeting)
             return meeting.id
         }
@@ -245,13 +245,13 @@ final class MeetingPipelineCoordinator: ObservableObject {
         guard activeTranscribeID == nil else {
             guard id != activeTranscribeID, !pendingTranscribeIDs.contains(id) else { return }
             pendingTranscribeIDs.append(id)
-            lastMessage = "Another meeting is transcribing; this one is queued and will start automatically."
+            lastMessage = String(localized: "Another meeting is transcribing; this one is queued and will start automatically.")
             return
         }
         pendingTranscribeIDs.removeAll { $0 == id }
         guard var meeting = meetings.first(where: { $0.id == id }) else { return }
         guard let wav = store.wavURL(for: meeting), FileManager.default.fileExists(atPath: wav.path) else {
-            meeting.status = .failed(reason: "The recording file is missing.")
+            meeting.status = .failed(reason: String(localized: "The recording file is missing."))
             persist(meeting)
             return
         }
@@ -370,7 +370,7 @@ final class MeetingPipelineCoordinator: ObservableObject {
         persist(meeting)
         activeTranscribeID = nil
         if chunks.contains(where: { $0.text == TranscriptInterleaver.failedSegmentPlaceholder }) {
-            lastMessage = "Some audio segments couldn't be transcribed — the transcript has marked gaps."
+            lastMessage = String(localized: "Some audio segments couldn't be transcribed — the transcript has marked gaps.")
         }
         kickPendingTranscription()
         if canAutoSummarize {
@@ -466,7 +466,7 @@ final class MeetingPipelineCoordinator: ObservableObject {
         persist(meeting)
         activeTranscribeID = nil
         if partialFailure {
-            lastMessage = "Some audio segments couldn't be transcribed — the transcript has marked gaps."
+            lastMessage = String(localized: "Some audio segments couldn't be transcribed — the transcript has marked gaps.")
         }
         kickPendingTranscription()
 
@@ -580,7 +580,7 @@ final class MeetingPipelineCoordinator: ObservableObject {
     /// summary is dropped and a note surfaced, leaving the transcript intact.
     func summarize(_ id: UUID, confirmedCloud: Bool) {
         guard let summarize = summarizeCall else {
-            lastMessage = "No LLM is configured for summaries."
+            lastMessage = String(localized: "No LLM is configured for summaries.")
             return
         }
         guard let meeting = meetings.first(where: { $0.id == id }),
@@ -595,11 +595,11 @@ final class MeetingPipelineCoordinator: ObservableObject {
         // seam can't call it (and must NEVER silently fall through to a cloud
         // endpoint the user didn't pick). Fail closed with an actionable message.
         if resolved.provider == "agentCLI" {
-            lastMessage = "The agent CLI provider can't summarize meetings — pick a summarization model in Settings → Meetings."
+            lastMessage = String(localized: "The agent CLI provider can't summarize meetings — pick a summarization model in Settings → Meetings.")
             return
         }
         if !resolved.isLocal && !confirmedCloud {
-            lastMessage = "Summarizing with a cloud provider needs your confirmation."
+            lastMessage = String(localized: "Summarizing with a cloud provider needs your confirmation.")
             return
         }
         // MAK-52: prefer the attributed transcript (Me/Them labels) as the summarizer
@@ -626,7 +626,7 @@ final class MeetingPipelineCoordinator: ObservableObject {
                     guard var m = self.meetings.first(where: { $0.id == id }) else { return }
                     m.status = .transcribed
                     self.persist(m)
-                    self.lastMessage = "Summary failed: \(error.localizedDescription)"
+                    self.lastMessage = String(localized: "Summary failed: \(error.localizedDescription)")
                 }
             }
         }
@@ -639,7 +639,7 @@ final class MeetingPipelineCoordinator: ObservableObject {
             meeting.summary = nil
             meeting.status = .done
             persist(meeting)
-            lastMessage = "The summary came back in a different language, so OpenWhisp kept the transcript only."
+            lastMessage = String(localized: "The summary came back in a different language, so OpenWhisp kept the transcript only.")
             return
         }
         meeting.summary = summary

@@ -19,7 +19,7 @@ enum SubtitleFormat: String, CaseIterable, Codable, Equatable {
 
     var label: String {
         switch self {
-        case .txt: return "Plain text (.txt)"
+        case .txt: return String(localized: "Plain text (.txt)")
         case .srt: return "SubRip (.srt)"
         case .vtt: return "WebVTT (.vtt)"
         }

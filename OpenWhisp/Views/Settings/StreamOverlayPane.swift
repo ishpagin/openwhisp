@@ -333,7 +333,7 @@ struct StreamOverlayPane: View {
     }
 
     /// A color-well row bridging SwiftUI `Color` ↔ the config's hex string.
-    private func colorRow(_ label: String, keyPath: WritableKeyPath<StreamOverlayConfig, String>) -> some View {
+    private func colorRow(_ label: LocalizedStringKey, keyPath: WritableKeyPath<StreamOverlayConfig, String>) -> some View {
         HStack {
             ColorPicker(label, selection: Binding(
                 get: { Color(hex: overlay.config[keyPath: keyPath]) },

@@ -11,10 +11,15 @@ struct OnboardingView: View {
     var onClose: () -> Void
 
     enum Step: Int, CaseIterable {
-        case welcome, microphone, accessibility, model, hotkey, ai, tryIt, whatsNext
+        case language, welcome, microphone, accessibility, model, hotkey, ai, tryIt, whatsNext
     }
 
-    @State private var step: Step = .welcome
+    /// Step to reopen at after the language step relaunched the app.
+    private static let resumeStepKey = "onboardingResumeStep"
+
+    @State private var step: Step = .language
+    @State private var languageChoice = AppLanguage.preselected(preferredLanguages: Locale.preferredLanguages)
+    @ObservedObject private var gigaam = GigaAMModel.shared
     // Live permission mirrors, refreshed by a poll timer while the window is open.
     @State private var micGranted = false
     @State private var accessibilityGranted = false
@@ -45,7 +50,14 @@ struct OnboardingView: View {
                 .padding(.vertical, 16)
         }
         .frame(width: 520, height: 460)
-        .onAppear(perform: refresh)
+        .onAppear {
+            if let raw = UserDefaults.standard.object(forKey: Self.resumeStepKey) as? Int,
+               let resumed = Step(rawValue: raw) {
+                UserDefaults.standard.removeObject(forKey: Self.resumeStepKey)
+                step = resumed
+            }
+            refresh()
+        }
         .onReceive(pollTimer) { _ in refresh() }
         // The host keeps the window (isReleasedWhenClosed = false) and only
         // releases it via onClose. Catch every close path — including the red
@@ -58,6 +70,7 @@ struct OnboardingView: View {
 
     @ViewBuilder private var content: some View {
         switch step {
+        case .language:      languageStep
         case .welcome:       welcomeStep
         case .microphone:    microphoneStep
         case .accessibility: accessibilityStep
@@ -67,6 +80,31 @@ struct OnboardingView: View {
         case .tryIt:         tryItStep
         case .whatsNext:     whatsNextStep
         }
+    }
+
+    private var languageStep: some View {
+        stepLayout(
+            icon: "globe",
+            title: "Choose your language",
+            subtitle: "OpenWhisp will use it for its interface and for dictation. Russian dictation runs on the GigaAM model. You can change the interface language later in Settings."
+        ) {
+            LanguageChoiceView(choice: $languageChoice) {
+                applyLanguageChoice()
+                UserDefaults.standard.set(Step.welcome.rawValue, forKey: Self.resumeStepKey)
+            }
+            .frame(maxWidth: 320)
+        }
+    }
+
+    /// Dictation language and engine follow the pick right away; the UI language
+    /// is stored too, but shows only after a relaunch.
+    private func applyLanguageChoice() {
+        AppRelaunch.setUILanguage(languageChoice)
+        appState.language = languageChoice.dictationLanguage
+        appState.transcriptionEngine = languageChoice.transcriptionEngine(
+            current: appState.transcriptionEngine,
+            defaultEngine: AppState.defaultTranscriptionEngine
+        )
     }
 
     private var welcomeStep: some View {
@@ -149,6 +187,10 @@ struct OnboardingView: View {
     /// progress instead of a false "ready". Recomputed on each render (the 1 Hz
     /// poll refreshes the underlying signals).
     private var modelStatus: OnboardingModelStatus.State {
+        if appState.transcriptionEngine == "gigaam" {
+            if gigaam.isInstalled { return .ready }
+            return gigaam.failed && !gigaam.isDownloading ? .failed : .downloading(progress: gigaam.progress)
+        }
         let variant = ParakeetCatalog.normalize(appState.parakeetVariant)
         let parakeetProgress: Double?
         if case .downloading(let fraction) = parakeetReadiness {
@@ -220,6 +262,9 @@ struct OnboardingView: View {
     /// string (bytes/percent); Parakeet's percentage and compile phase come from
     /// the readiness tracker; WhisperKit carries its own status string.
     private var modelDownloadCaption: String {
+        if appState.transcriptionEngine == "gigaam", !gigaam.status.isEmpty {
+            return gigaam.status
+        }
         if appState.transcriptionEngine == "whisper", !appState.modelDownloadStatus.isEmpty {
             return appState.modelDownloadStatus
         }
@@ -232,16 +277,16 @@ struct OnboardingView: View {
             case .loading:
                 // Post-download CoreML compile/load — a download caption here
                 // would look like a stalled fetch.
-                return "Optimizing the model for your Mac…"
+                return String(localized: "Optimizing the model for your Mac…")
             case .downloading(let fraction):
                 if let fraction, fraction > 0 {
-                    return "Downloading the speech model… \(Int(min(fraction, 1) * 100))%"
+                    return String(localized: "Downloading the speech model… \(Int(min(fraction, 1) * 100))%")
                 }
             default:
                 break
             }
         }
-        return "Downloading the speech model…"
+        return String(localized: "Downloading the speech model…")
     }
 
     /// Failure caption. whisper.cpp and WhisperKit carry specific status
@@ -256,9 +301,12 @@ struct OnboardingView: View {
         }
         if appState.transcriptionEngine == "parakeet",
            case .failed(let reason) = parakeetReadiness {
-            return "Couldn't prepare the speech model: \(reason). Retry redownloads it."
+            return String(localized: "Couldn't prepare the speech model: \(reason). Retry redownloads it.")
         }
-        return "Couldn't reach the model server. Check your connection and retry."
+        if appState.transcriptionEngine == "gigaam", !gigaam.status.isEmpty {
+            return gigaam.status
+        }
+        return String(localized: "Couldn't reach the model server. Check your connection and retry.")
     }
 
     /// Engine-aware retry: whisper.cpp re-runs its GGML download; Parakeet
@@ -269,6 +317,8 @@ struct OnboardingView: View {
     /// `whisperKitDownloadFailed`).
     private func retryModelDownload() {
         switch appState.transcriptionEngine {
+        case "gigaam":
+            gigaam.ensureInstalled { appState.warmWhisperServerIfPossible() }
         case "parakeet":
             appState.prefetchParakeetVariant()
         case "whisperKit":
@@ -495,7 +545,7 @@ struct OnboardingView: View {
 
     private var footer: some View {
         HStack {
-            if step != .welcome {
+            if step != .language {
                 Button("Back") { goBack() }
                     .buttonStyle(.plain)
                     .foregroundColor(.secondary)
@@ -510,7 +560,7 @@ struct OnboardingView: View {
         }
     }
 
-    private var primaryButtonTitle: String {
+    private var primaryButtonTitle: LocalizedStringKey {
         switch step {
         case .whatsNext: return "Done"
         case .welcome: return "Get Started"
@@ -533,6 +583,7 @@ struct OnboardingView: View {
             finish()
             return
         }
+        if step == .language { applyLanguageChoice() }
         if let next = Step(rawValue: step.rawValue + 1) {
             step = next
         }
@@ -570,8 +621,8 @@ struct OnboardingView: View {
     private func stepLayout<Body: View>(
         icon: String,
         iconColor: Color = .accentColor,
-        title: String,
-        subtitle: String,
+        title: LocalizedStringKey,
+        subtitle: LocalizedStringKey,
         @ViewBuilder body: () -> Body
     ) -> some View {
         VStack(spacing: 18) {

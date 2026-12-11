@@ -24,8 +24,8 @@ struct PermissionBannerPolicy: Equatable {
         /// Short banner headline.
         var bannerTitle: String {
             switch self {
-            case .accessibility:   return "Accessibility is off"
-            case .inputMonitoring: return "Input Monitoring is off"
+            case .accessibility:   return String(localized: "Accessibility is off")
+            case .inputMonitoring: return String(localized: "Input Monitoring is off")
             }
         }
 
@@ -33,9 +33,9 @@ struct PermissionBannerPolicy: Equatable {
         var bannerMessage: String {
             switch self {
             case .accessibility:
-                return "OpenWhisp can't insert dictated text into other apps. This can happen after reinstalling — macOS forgets the permission for the new copy."
+                return String(localized: "OpenWhisp can't insert dictated text into other apps. This can happen after reinstalling — macOS forgets the permission for the new copy.")
             case .inputMonitoring:
-                return "Your dictation hotkey won't work until OpenWhisp can detect key presses. Enable OpenWhisp in the list, then return here."
+                return String(localized: "Your dictation hotkey won't work until OpenWhisp can detect key presses. Enable OpenWhisp in the list, then return here.")
             }
         }
 

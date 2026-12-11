@@ -16,20 +16,20 @@ public enum PrivacyStatus {
     /// Short, user-facing statement for the current configuration.
     public static func statusText(enhancementEnabled: Bool, provider: String) -> String {
         if sendsTextToCloud(enhancementEnabled: enhancementEnabled, provider: provider) {
-            return "Sends final text to OpenAI for cleanup"
+            return String(localized: "Sends final text to OpenAI for cleanup")
         }
         if enhancementEnabled && provider == "bundled" {
-            return "Fully on-device — built-in AI, nothing leaves your Mac"
+            return String(localized: "Fully on-device — built-in AI, nothing leaves your Mac")
         }
         if enhancementEnabled && provider == "local" {
-            return "On-device + your local LLM — nothing goes to the cloud"
+            return String(localized: "On-device + your local LLM — nothing goes to the cloud")
         }
         if enhancementEnabled && provider == "agentCLI" {
             // The agent CLI makes its own connection with its own auth; where the
             // text goes depends on which CLI the user configured (a cloud coding
             // agent, or a fully local model), so we can't claim on-device.
-            return "Refined by your local agent CLI, using its own connection"
+            return String(localized: "Refined by your local agent CLI, using its own connection")
         }
-        return "Fully on-device — no network used"
+        return String(localized: "Fully on-device — no network used")
     }
 }

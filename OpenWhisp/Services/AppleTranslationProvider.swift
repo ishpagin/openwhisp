@@ -214,7 +214,7 @@ final class AppleTranslationProvider: ObservableObject {
         guard !target.isEmpty, !text.isEmpty else { return nil }
         guard let source = await resolveSourceCheckingAssets(
             hint: sourceHint, text: text, target: target) else {
-            lastError = "Couldn't identify the dictated language"
+            lastError = String(localized: "Couldn't identify the dictated language")
             return nil
         }
         // Same language → nothing to translate; the original IS the result.
@@ -233,10 +233,10 @@ final class AppleTranslationProvider: ObservableObject {
             // point at Settings — mid-dictation is the wrong moment to pop a
             // consent sheet (a surprise window over whatever the user is
             // dictating into). The Settings row owns the download flow.
-            lastError = "\(Self.pairName(source, target)) isn't downloaded — Settings → Dictation has the download"
+            lastError = String(localized: "\(Self.pairName(source, target)) isn't downloaded — Settings → Dictation has the download")
             return nil
         case .unsupported:
-            lastError = "\(Self.pairName(source, target)) isn't supported by macOS translation"
+            lastError = String(localized: "\(Self.pairName(source, target)) isn't supported by macOS translation")
             return nil
         @unknown default:
             break
@@ -258,7 +258,7 @@ final class AppleTranslationProvider: ObservableObject {
                 guard !request.isFinished else { return }
                 if let self {
                     self.pending.removeAll { $0 === request }
-                    if self.lastError == nil { self.lastError = "Translation timed out" }
+                    if self.lastError == nil { self.lastError = String(localized: "Translation timed out") }
                 }
                 request.finish(returning: nil)
             }
@@ -278,7 +278,7 @@ final class AppleTranslationProvider: ObservableObject {
             try await session.prepareTranslation()
             lastError = nil
         } catch {
-            lastError = "Language assets not ready: \(error.localizedDescription)"
+            lastError = String(localized: "Language assets not ready: \(error.localizedDescription)")
         }
         if presentingDownload { retractAnchor() }
 
@@ -389,7 +389,7 @@ final class AppleTranslationProvider: ObservableObject {
         guard let window = anchorWindow, !presentingDownload else { return }
         presentingDownload = true
         window.styleMask = [.titled]
-        window.title = "OpenWhisp — Translation"
+        window.title = String(localized: "OpenWhisp — Translation")
         window.alphaValue = 1
         window.level = .floating
         window.setContentSize(NSSize(width: 380, height: 96))

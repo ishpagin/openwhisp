@@ -86,12 +86,12 @@ enum CaptureConfigChangePolicy {
     /// session's error path so the session fails LOUDLY instead of silently
     /// eating speech for its remainder.
     static func restartFailedMessage(underlying: String) -> String {
-        "Microphone changed mid-dictation and capture couldn't be restarted: \(underlying)"
+        String(localized: "Microphone changed mid-dictation and capture couldn't be restarted: \(underlying)")
     }
 
     /// User-facing error when the restart budget ran out — the input device
     /// keeps stopping capture no matter how often it's rebuilt.
     static var gaveUpMessage: String {
-        "The input device keeps interrupting capture — dictation stopped. Try a different microphone or start a new session."
+        String(localized: "The input device keeps interrupting capture — dictation stopped. Try a different microphone or start a new session.")
     }
 }

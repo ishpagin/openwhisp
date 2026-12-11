@@ -173,10 +173,10 @@ public enum StreamOverlayCorner: String, Codable, Equatable, Sendable, CaseItera
     /// Human-readable name for settings UI.
     public var displayName: String {
         switch self {
-        case .topLeft: return "Top left"
-        case .topRight: return "Top right"
-        case .bottomLeft: return "Bottom left"
-        case .bottomRight: return "Bottom right"
+        case .topLeft: return String(localized: "Top left")
+        case .topRight: return String(localized: "Top right")
+        case .bottomLeft: return String(localized: "Bottom left")
+        case .bottomRight: return String(localized: "Bottom right")
         }
     }
 }

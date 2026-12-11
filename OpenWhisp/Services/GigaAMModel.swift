@@ -26,22 +26,22 @@ final class GigaAMModel: ObservableObject {
         isDownloading = true
         failed = false
         progress = nil
-        status = "Downloading \(GigaAMFiles.label)…"
+        status = String(localized: "Downloading \(GigaAMFiles.label)…")
         Task {
             do {
                 try await GigaAMFiles.install { fraction in
                     Task { @MainActor in
                         guard self.isDownloading else { return }
                         self.progress = fraction
-                        self.status = "Downloading \(GigaAMFiles.label)… \(Int(fraction * 100))%"
+                        self.status = String(localized: "Downloading \(GigaAMFiles.label)… \(Int(fraction * 100))%")
                     }
                 }
-                self.status = "\(GigaAMFiles.label) installed"
+                self.status = String(localized: "\(GigaAMFiles.label) installed")
                 self.isInstalled = true
                 then?()
             } catch {
                 NSLog("[GigaAM] install failed: %@", error.localizedDescription)
-                self.status = "Download failed: \(error.localizedDescription)"
+                self.status = String(localized: "Download failed: \(error.localizedDescription)")
                 self.failed = true
             }
             self.isDownloading = false

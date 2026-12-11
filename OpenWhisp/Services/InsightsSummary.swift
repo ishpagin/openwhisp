@@ -141,7 +141,7 @@ struct InsightsSummary: Equatable {
             }
             .map { (bundleID, sessions) -> AppUsage in
                 let name: String = bundleID == "unknown"
-                    ? "Unattributed"
+                    ? String(localized: "Unattributed")
                     : (appName(bundleID) ?? Self.prettifyBundleID(bundleID))
                 let fraction = totalAttributed > 0 ? Double(sessions) / Double(totalAttributed) : 0
                 return AppUsage(bundleID: bundleID, displayName: name, sessions: sessions, fraction: fraction)

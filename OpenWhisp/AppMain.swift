@@ -113,7 +113,10 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
                 appState.meetingCoordinator.ingest(recording)
             }
             if !orphans.isEmpty {
-                appState.statusMessage = "Recovered \(orphans.count) interrupted meeting recording\(orphans.count == 1 ? "" : "s")"
+                let n = orphans.count
+                appState.statusMessage = n == 1
+                    ? String(localized: "Recovered \(n) interrupted meeting recording")
+                    : String(localized: "Recovered \(n) interrupted meeting recordings")
             }
         }
 
@@ -269,7 +272,7 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
             styleMask: [.titled, .closable],
             backing: .buffered, defer: false
         )
-        window.title = "Welcome to OpenWhisp"
+        window.title = String(localized: "Welcome to OpenWhisp")
         window.isReleasedWhenClosed = false
         window.contentViewController = host
         window.center()
@@ -284,22 +287,22 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
 
         let appItem = NSMenuItem()
         let appMenu = NSMenu()
-        appMenu.addItem(NSMenuItem(title: "Quit OpenWhisp",
+        appMenu.addItem(NSMenuItem(title: String(localized: "Quit OpenWhisp"),
                                    action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         appItem.submenu = appMenu
         main.addItem(appItem)
 
         let editItem = NSMenuItem()
-        let edit = NSMenu(title: "Edit")
-        edit.addItem(NSMenuItem(title: "Undo", action: Selector(("undo:")), keyEquivalent: "z"))
-        let redo = NSMenuItem(title: "Redo", action: Selector(("redo:")), keyEquivalent: "z")
+        let edit = NSMenu(title: String(localized: "Edit"))
+        edit.addItem(NSMenuItem(title: String(localized: "Undo"), action: Selector(("undo:")), keyEquivalent: "z"))
+        let redo = NSMenuItem(title: String(localized: "Redo"), action: Selector(("redo:")), keyEquivalent: "z")
         redo.keyEquivalentModifierMask = [.command, .shift]
         edit.addItem(redo)
         edit.addItem(.separator())
-        edit.addItem(NSMenuItem(title: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x"))
-        edit.addItem(NSMenuItem(title: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
-        edit.addItem(NSMenuItem(title: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
-        edit.addItem(NSMenuItem(title: "Select All",
+        edit.addItem(NSMenuItem(title: String(localized: "Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x"))
+        edit.addItem(NSMenuItem(title: String(localized: "Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
+        edit.addItem(NSMenuItem(title: String(localized: "Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
+        edit.addItem(NSMenuItem(title: String(localized: "Select All"),
                                 action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
         editItem.submenu = edit
         main.addItem(editItem)
@@ -359,6 +362,9 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
 
     // MARK: - Menu
 
+    /// modelDownloadStatus is set localized, so match the localized "Installed: %@" head.
+    private static let installedStatusPrefix = String(localized: "Installed: \("")")
+
     /// Build a menu row with an SF Symbol in the icon gutter.
     ///
     /// **Every actionable row gets one.** That's what macOS itself does today:
@@ -385,12 +391,12 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
     /// as color glyphs that ignore menu tinting and dark mode, sit off the icon
     /// gutter, and get read aloud by VoiceOver ("memo emoji Scratchpad").
     private func menuItem(
-        _ title: String,
+        _ title: String.LocalizationValue,
         symbol: String? = nil,
         action: Selector?,
         keyEquivalent: String = ""
     ) -> NSMenuItem {
-        let item = NSMenuItem(title: title, action: action, keyEquivalent: keyEquivalent)
+        let item = NSMenuItem(title: String(localized: title), action: action, keyEquivalent: keyEquivalent)
         if let symbol {
             item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
         }
@@ -415,7 +421,7 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
         appState.refreshPermissionBanners()
         for permission in appState.missingPermissionBanners {
             let item = menuItem(
-                "\(permission.bannerTitle) — Open System Settings",
+                "\(permission.bannerTitle) - Open System Settings",
                 symbol: "exclamationmark.triangle",
                 action: #selector(openPermissionSettings)
             )
@@ -432,8 +438,8 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
         // showed a stale "Model: Not checked" to Parakeet users.
         if appState.isModelDownloading
             || (appState.transcriptionEngine == "whisper"
-                && !appState.modelDownloadStatus.hasPrefix("Installed")) {
-            let modelStatus = NSMenuItem(title: "Model: \(appState.modelDownloadStatus)", action: nil, keyEquivalent: "")
+                && !appState.modelDownloadStatus.hasPrefix(Self.installedStatusPrefix)) {
+            let modelStatus = NSMenuItem(title: String(localized: "Model: \(appState.modelDownloadStatus)"), action: nil, keyEquivalent: "")
             modelStatus.isEnabled = false
             menu.addItem(modelStatus)
         }
@@ -484,7 +490,7 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
                 let startMeeting = menuItem("Start Meeting", symbol: "record.circle", action: #selector(startMeeting))
                 if appState.isRecording {
                     startMeeting.action = nil   // disabled while dictating
-                    startMeeting.toolTip = "Stop dictation before starting a meeting."
+                    startMeeting.toolTip = String(localized: "Stop dictation before starting a meeting.")
                 }
                 menu.addItem(startMeeting)
             }
@@ -498,7 +504,7 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
         // when nothing is enabled — which is the default.
         let activePlugins = PluginHost.shared.activePlugins
         if !activePlugins.isEmpty {
-            let pluginsItem = NSMenuItem(title: "Plugins", action: nil, keyEquivalent: "")
+            let pluginsItem = NSMenuItem(title: String(localized: "Plugins"), action: nil, keyEquivalent: "")
             pluginsItem.image = NSImage(
                 systemSymbolName: "puzzlepiece.extension", accessibilityDescription: nil)
             let submenu = NSMenu()
@@ -511,7 +517,7 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
                 requests: activePlugins.map { ($0.id, $0.manifest.keyEquivalent) })
             for plugin in activePlugins {
                 let item = menuItem(
-                    plugin.manifest.name,
+                    String.LocalizationValue(plugin.manifest.name),
                     symbol: plugin.manifest.symbol,
                     action: #selector(openPlugin(_:)),
                     keyEquivalent: shortcuts[plugin.id] ?? "")
@@ -561,7 +567,7 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
         )
         translateItem.state = (canTranslate && appState.translateToEnglish) ? .on : .off
         if !canTranslate {
-            translateItem.toolTip = "On-device text translation isn't available on this Mac."
+            translateItem.toolTip = String(localized: "On-device text translation isn't available on this Mac.")
         }
         menu.addItem(translateItem)
 
@@ -619,7 +625,7 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
     @objc private func startMeeting() {
         // Mic exclusivity: refuse to start a meeting while dictating.
         guard !appState.isRecording else {
-            appState.statusMessage = "Stop dictation before starting a meeting"
+            appState.statusMessage = String(localized: "Stop dictation before starting a meeting")
             return
         }
         guard !meetingActive else { return }
@@ -649,7 +655,7 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
             case .recording:
                 self.meetingActive = true
                 self.appState.meetingInProgress = true   // block dictation while recording
-                self.appState.statusMessage = "Meeting recording…"
+                self.appState.statusMessage = String(localized: "Meeting recording…")
                 self.startMeetingTalkTimer(session: session)
             case .finished:
                 self.meetingActive = false
@@ -678,7 +684,7 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
         session.onFinished = { [weak self] recording in
             guard let self else { return }
             self.appState.meetingCoordinator.ingest(recording)   // clears the live row + kicks off transcription
-            self.appState.statusMessage = "Meeting saved (\(Int(recording.duration))s)"
+            self.appState.statusMessage = String(localized: "Meeting saved (\(Int(recording.duration))s)")
         }
         session.start(id: id, startedAt: startedAt)
     }
@@ -768,24 +774,24 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
     // story). The id values are unchanged (bundled/openai/local).
     private var aiProviderOptions: [(id: String, title: String)] {
         [
-            ("bundled", "On-device (private)"),
-            ("openai",  "OpenAI (leaves your Mac)"),
-            ("local",   "Custom server (advanced)")
+            ("bundled", String(localized: "On-device (private)")),
+            ("openai",  String(localized: "OpenAI (leaves your Mac)")),
+            ("local",   String(localized: "Custom server (advanced)"))
         ]
     }
 
     /// Short label for the active provider, used in the top-level AI row.
     private var aiProviderLabel: String {
         switch appState.llmProvider {
-        case "bundled": return "On-device"
-        case "local":   return "Custom server"
+        case "bundled": return String(localized: "On-device")
+        case "local":   return String(localized: "Custom server")
         default:        return "OpenAI"
         }
     }
 
     /// Self-describing top-level row: tells the user, at a glance, whether their
     /// next dictation gets cleaned up and by which engine.
-    private var aiMenuTitle: String {
+    private var aiMenuTitle: String.LocalizationValue {
         guard let appState else { return "Refine with AI" }
         return appState.openAIEnhancementEnabled
             ? "Refine with AI: On — \(aiProviderLabel)"
@@ -798,7 +804,7 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
         let aiMenu = NSMenu()
         guard let appState else { return aiMenu }
 
-        let toggle = NSMenuItem(title: "Refine my dictation", action: #selector(toggleAICleanup), keyEquivalent: "")
+        let toggle = NSMenuItem(title: String(localized: "Refine my dictation"), action: #selector(toggleAICleanup), keyEquivalent: "")
         toggle.state = appState.openAIEnhancementEnabled ? .on : .off
         aiMenu.addItem(toggle)
 
@@ -828,12 +834,12 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
 
     private var languageOptions: [(code: String, title: String)] {
         [
-            ("auto", "Auto Detect"),
-            ("en", "English"),
-            ("ru", "Russian"),
-            ("es", "Spanish"),
-            ("fr", "French"),
-            ("de", "German")
+            ("auto", String(localized: "Auto Detect")),
+            ("en", String(localized: "English")),
+            ("ru", String(localized: "Russian")),
+            ("es", String(localized: "Spanish")),
+            ("fr", String(localized: "French")),
+            ("de", String(localized: "German"))
         ]
     }
 
@@ -855,7 +861,7 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered, defer: false
         )
-        window.title = "Tips & Commands"
+        window.title = String(localized: "Tips & Commands")
         window.isReleasedWhenClosed = false
         window.minSize = NSSize(width: 460, height: 420)
         window.contentViewController = host
@@ -882,7 +888,7 @@ class OpenWhispApp: NSObject, NSApplicationDelegate {
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered, defer: false
         )
-        window.title = "OpenWhisp Settings"
+        window.title = String(localized: "OpenWhisp Settings")
         window.isReleasedWhenClosed = false
         window.minSize = NSSize(width: 760, height: 540)
         window.contentViewController = host

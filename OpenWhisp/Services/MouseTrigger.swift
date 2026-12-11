@@ -68,16 +68,16 @@ enum MouseTrigger: Equatable {
     var label: String {
         switch self {
         case .off:
-            return "Off"
+            return String(localized: "Off")
         case .button(2):
-            return "Middle button"
+            return String(localized: "Middle button")
         case .button(3):
-            return "Mouse 4 (back)"
+            return String(localized: "Mouse 4 (back)")
         case .button(4):
-            return "Mouse 5 (forward)"
+            return String(localized: "Mouse 5 (forward)")
         case .button(let n):
             // Gaming-mouse convention: physical "Mouse N" = button number N+1.
-            return "Mouse \(n + 1)"
+            return String(localized: "Mouse \(n + 1)")
         }
     }
 

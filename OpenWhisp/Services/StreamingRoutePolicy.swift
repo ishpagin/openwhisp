@@ -229,7 +229,7 @@ public enum StreamingRoutePolicy {
     /// User-facing message for `.failStuck`. Pinned here (not at the call site)
     /// so a test owns the copy.
     public static let stuckModelLoadMessage =
-        "The speech model is taking too long to load. Try again, or re-download it in Settings › Models."
+        String(localized: "The speech model is taking too long to load. Try again, or re-download it in Settings › Models.")
 }
 
 /// Which concrete `FileTranscriptionEngine` backs a transcriptionEngine setting.

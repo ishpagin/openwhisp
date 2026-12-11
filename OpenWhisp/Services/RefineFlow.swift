@@ -128,9 +128,9 @@ public struct RefineFlow {
                 // for a selection, leave the user's text as-is.
                 state = .inactive
                 return fromSelection
-                    ? [.finishQuietly(status: "No instruction heard")]
+                    ? [.finishQuietly(status: String(localized: "No instruction heard"))]
                     : [.insert(text: content, replacingSelection: false),
-                       .status("No instruction heard; inserted text")]
+                       .status(String(localized: "No instruction heard; inserted text"))]
             }
             state = .applying(step1: content, instruction: instruction, fromSelection: fromSelection)
             return [.runLLM(step1: content, instruction: instruction)]
@@ -142,13 +142,13 @@ public struct RefineFlow {
             let text = cleaned.isEmpty ? step1 : cleaned
             state = .inactive
             return [.insert(text: text, replacingSelection: fromSelection),
-                    .status("Instruction applied")]
+                    .status(String(localized: "Instruction applied"))]
 
         case let .llmFailed(message):
             guard case let .applying(step1, _, fromSelection) = state else { return [] }
             state = .inactive
             return [.insert(text: step1, replacingSelection: fromSelection),
-                    .status("Refine failed: \(message); inserted text")]
+                    .status(String(localized: "Refine failed: \(message); inserted text"))]
 
         // --- Abort (cancel / new dictation / watchdog) ---------------------------
         case .abort:

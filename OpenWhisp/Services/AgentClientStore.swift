@@ -92,24 +92,24 @@ public enum AgentScope: String, Codable, Equatable, Sendable, CaseIterable {
     /// A short human label for the consent window / settings pane.
     public var title: String {
         switch self {
-        case .dictate: return "ask you to dictate"
-        case .history: return "read your dictation history"
-        case .refine:  return "rewrite text with your on-device AI"
-        case .sync:    return "sync your vocabulary, modes, and history"
-        case .transcribeFile: return "transcribe an audio file on your Mac"
-        case .vocabulary: return "read and edit your vocabulary"
+        case .dictate: return String(localized: "ask you to dictate")
+        case .history: return String(localized: "read your dictation history")
+        case .refine:  return String(localized: "rewrite text with your on-device AI")
+        case .sync:    return String(localized: "sync your vocabulary, modes, and history")
+        case .transcribeFile: return String(localized: "transcribe an audio file on your Mac")
+        case .vocabulary: return String(localized: "read and edit your vocabulary")
         }
     }
 
     /// A one-word noun for terse UI (settings rows).
     public var noun: String {
         switch self {
-        case .dictate: return "Dictate"
-        case .history: return "History"
-        case .refine:  return "Refine"
-        case .sync:    return "Sync"
-        case .transcribeFile: return "Transcribe"
-        case .vocabulary: return "Vocabulary"
+        case .dictate: return String(localized: "Dictate")
+        case .history: return String(localized: "History")
+        case .refine:  return String(localized: "Refine")
+        case .sync:    return String(localized: "Sync")
+        case .transcribeFile: return String(localized: "Transcribe")
+        case .vocabulary: return String(localized: "Vocabulary")
         }
     }
 
@@ -130,12 +130,12 @@ public enum AgentScope: String, Codable, Equatable, Sendable, CaseIterable {
     /// new scope cannot ship without deciding its disclosure text.
     public var detail: String {
         switch self {
-        case .dictate: return "It opens your voice overlay so you can speak an answer; the transcript goes back to the agent."
-        case .history: return "It can read the text of your recent dictations and which apps they went to."
-        case .refine:  return "It can send text to your configured AI model to rewrite it."
-        case .sync:    return "It can read and merge your vocabulary, profiles, modes, packs, and dictation history with this paired device over your local network."
-        case .transcribeFile: return "It can point OpenWhisp at an audio file on your Mac and get the transcript back. OpenWhisp only reads the file the agent names — this does not give the agent any new access to your files (it can already read what it points at)."
-        case .vocabulary: return "It can read your custom vocabulary terms and substitutions, and add or remove them. Changes apply right away to your dictation."
+        case .dictate: return String(localized: "It opens your voice overlay so you can speak an answer; the transcript goes back to the agent.")
+        case .history: return String(localized: "It can read the text of your recent dictations and which apps they went to.")
+        case .refine:  return String(localized: "It can send text to your configured AI model to rewrite it.")
+        case .sync:    return String(localized: "It can read and merge your vocabulary, profiles, modes, packs, and dictation history with this paired device over your local network.")
+        case .transcribeFile: return String(localized: "It can point OpenWhisp at an audio file on your Mac and get the transcript back. OpenWhisp only reads the file the agent names — this does not give the agent any new access to your files (it can already read what it points at).")
+        case .vocabulary: return String(localized: "It can read your custom vocabulary terms and substitutions, and add or remove them. Changes apply right away to your dictation.")
         }
     }
 }

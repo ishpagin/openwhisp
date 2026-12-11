@@ -61,7 +61,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     static var setupPanes: [SettingsPane] { allCases.filter { $0.group == .setup } }
     static var moreFeaturePanes: [SettingsPane] { allCases.filter { $0.group == .moreFeatures } }
 
-    var title: String {
+    var title: LocalizedStringKey {
         switch self {
         case .general:     return "General"
         case .insights:    return "Insights"

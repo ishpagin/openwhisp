@@ -158,9 +158,9 @@ public enum ParakeetModelIntegrity {
 /// `Unable to load model: file://…` string never reaches the UI again.
 public enum ParakeetFailureCopy {
     /// The fetch itself failed (offline first run, HuggingFace hiccup).
-    public static let downloadFailed = "download failed — check your connection"
+    public static let downloadFailed = String(localized: "download failed — check your connection")
     /// The bytes are down but the model can't load, and the automatic
     /// purge-and-redownload repair didn't fix it.
     public static let loadFailed =
-        "the model couldn't be loaded — use Redownload Model in Settings → Models"
+        String(localized: "the model couldn't be loaded — use Redownload Model in Settings → Models")
 }

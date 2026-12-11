@@ -118,10 +118,10 @@ final class FileTranscriptionCoordinator: ObservableObject {
         let path = TranscriptExportNaming.exportPath(sourcePath: job.sourcePath, format: format, directory: directory)
         do {
             try contents.write(toFile: path, atomically: true, encoding: .utf8)
-            lastExportMessage = "Saved \(format.fileExtension.uppercased()) → \((path as NSString).lastPathComponent)"
+            lastExportMessage = String(localized: "Saved \(format.fileExtension.uppercased()) → \((path as NSString).lastPathComponent)")
             return true
         } catch {
-            lastExportMessage = "Export failed: \(error.localizedDescription)"
+            lastExportMessage = String(localized: "Export failed: \(error.localizedDescription)")
             return false
         }
     }

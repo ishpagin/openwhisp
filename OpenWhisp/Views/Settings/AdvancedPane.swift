@@ -187,12 +187,14 @@ struct AdvancedPane: View {
         }
     }
 
+    // statusMessage is set already localized, so compare in the same language.
     private var statusColor: Color {
-        switch appState.statusMessage {
-        case "Ready", "Done": return .green
-        case "Recording...": return .red
+        let status = appState.statusMessage
+        switch status {
+        case String(localized: "Ready"), String(localized: "Done"): return .green
+        case String(localized: "Recording..."): return .red
         default:
-            if appState.statusMessage.hasPrefix("Transcribing") || appState.statusMessage == "Finalizing..." { return .orange }
+            if status.hasPrefix(String(localized: "Transcribing")) || status == String(localized: "Finalizing...") { return .orange }
             if appState.error != nil { return .red }
             return .gray
         }
@@ -214,12 +216,12 @@ struct AdvancedPane: View {
         let modelExists = FileManager.default.fileExists(atPath: appState.modelPath)
 
         if binaryExists && modelExists {
-            appState.statusMessage = "Setup verified ✓"
+            appState.statusMessage = String(localized: "Setup verified ✓")
             appState.error = nil
         } else {
-            var msg = "Setup incomplete.\n"
-            if !binaryExists { msg += "✗ whisper.cpp binary not found\n" }
-            if !modelExists { msg += "✗ Model file not found\n" }
+            var msg = String(localized: "Setup incomplete.") + "\n"
+            if !binaryExists { msg += String(localized: "✗ whisper.cpp binary not found") + "\n" }
+            if !modelExists { msg += String(localized: "✗ Model file not found") + "\n" }
             appState.error = msg
         }
     }

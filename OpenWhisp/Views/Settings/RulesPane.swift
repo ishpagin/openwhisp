@@ -40,7 +40,7 @@ struct RulesPane: View {
         Section {
             Button {
                 var rule = Rule()
-                rule.name = "New rule"
+                rule.name = String(localized: "New rule")
                 isAddingNew = true
                 editing = rule
             } label: {
@@ -79,7 +79,7 @@ struct RulesPane: View {
                 .toggleStyle(.switch)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(rule.name.isEmpty ? "Untitled rule" : rule.name)
+                Text(rule.name.isEmpty ? String(localized: "Untitled rule") : rule.name)
                     .fontWeight(.medium)
                     .foregroundColor(rule.isEnabled ? .primary : .secondary)
                 Text(summary(for: rule))
@@ -104,28 +104,28 @@ struct RulesPane: View {
 
     /// A one-line human summary of a rule's trigger + actions.
     private func summary(for rule: Rule) -> String {
-        let hook = rule.hook == .transcribeComplete ? "after transcribe" : "after refine"
+        let hook = rule.hook == .transcribeComplete ? String(localized: "after transcribe") : String(localized: "after refine")
         let match: String
         switch rule.match.kind {
-        case .always:   match = "always"
-        case .exact:    match = "text = \u{201C}\(rule.match.pattern)\u{201D}"
-        case .prefix:   match = "starts with \u{201C}\(rule.match.pattern)\u{201D}"
-        case .contains: match = "contains \u{201C}\(rule.match.pattern)\u{201D}"
-        case .regex:    match = "regex /\(rule.match.pattern)/"
+        case .always:   match = String(localized: "always")
+        case .exact:    match = String(localized: "text = \u{201C}\(rule.match.pattern)\u{201D}")
+        case .prefix:   match = String(localized: "starts with \u{201C}\(rule.match.pattern)\u{201D}")
+        case .contains: match = String(localized: "contains \u{201C}\(rule.match.pattern)\u{201D}")
+        case .regex:    match = String(localized: "regex /\(rule.match.pattern)/")
         }
         let actions = rule.actions.map(Self.actionLabel).joined(separator: ", ")
         let scope = (rule.appScope.bundleID?.isEmpty == false) ? " · \(rule.appScope.bundleID!)" : ""
-        return "\(hook) · \(match)\(scope) → \(actions.isEmpty ? "no actions" : actions)"
+        return "\(hook) · \(match)\(scope) → \(actions.isEmpty ? String(localized: "no actions") : actions)"
     }
 
     static func actionLabel(_ action: RuleAction) -> String {
         switch action {
-        case .insertSnippet: return "insert snippet"
-        case .openURL:       return "open URL"
-        case .runShell:      return "run script"
-        case .runShortcut:   return "run Shortcut"
-        case .postWebhook:   return "POST webhook"
-        case .appendFile:    return "append file"
+        case .insertSnippet: return String(localized: "insert snippet")
+        case .openURL:       return String(localized: "open URL")
+        case .runShell:      return String(localized: "run script")
+        case .runShortcut:   return String(localized: "run Shortcut")
+        case .postWebhook:   return String(localized: "POST webhook")
+        case .appendFile:    return String(localized: "append file")
         }
     }
 

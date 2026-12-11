@@ -31,9 +31,9 @@ public struct MeetingTalkState: Equatable {
         public var label: String {
             switch self {
             case .silence: return "…"
-            case .you: return "You're talking"
-            case .them: return "They're talking"
-            case .both: return "Both talking"
+            case .you: return String(localized: "You're talking")
+            case .them: return String(localized: "They're talking")
+            case .both: return String(localized: "Both talking")
             }
         }
 

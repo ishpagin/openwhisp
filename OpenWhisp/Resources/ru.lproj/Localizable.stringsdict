@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%lld app profiles</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld профиля приложений</string>
+			<key>many</key>
+			<string>%lld профилей приложений</string>
+			<key>one</key>
+			<string>%lld профиль приложения</string>
+			<key>other</key>
+			<string>%lld профиля приложений</string>
+		</dict>
+	</dict>
+	<key>%lld days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld дня</string>
+			<key>many</key>
+			<string>%lld дней</string>
+			<key>one</key>
+			<string>%lld день</string>
+			<key>other</key>
+			<string>%lld дня</string>
+		</dict>
+	</dict>
+	<key>%lld dictations</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld диктовки</string>
+			<key>many</key>
+			<string>%lld диктовок</string>
+			<key>one</key>
+			<string>%lld диктовка</string>
+			<key>other</key>
+			<string>%lld диктовки</string>
+		</dict>
+	</dict>
+	<key>%lld modes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld режима</string>
+			<key>many</key>
+			<string>%lld режимов</string>
+			<key>one</key>
+			<string>%lld режим</string>
+			<key>other</key>
+			<string>%lld режима</string>
+		</dict>
+	</dict>
+	<key>%lld substitutions</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld замены</string>
+			<key>many</key>
+			<string>%lld замен</string>
+			<key>one</key>
+			<string>%lld замена</string>
+			<key>other</key>
+			<string>%lld замены</string>
+		</dict>
+	</dict>
+	<key>%lld vocab terms</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld термина словаря</string>
+			<key>many</key>
+			<string>%lld терминов словаря</string>
+			<key>one</key>
+			<string>%lld термин словаря</string>
+			<key>other</key>
+			<string>%lld термина словаря</string>
+		</dict>
+	</dict>
+	<key>Delete audio + history after: %lld days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Удалять аудио и историю через %lld дня</string>
+			<key>many</key>
+			<string>Удалять аудио и историю через %lld дней</string>
+			<key>one</key>
+			<string>Удалять аудио и историю через %lld день</string>
+			<key>other</key>
+			<string>Удалять аудио и историю через %lld дня</string>
+		</dict>
+	</dict>
+	<key>Keep at most %lld clips</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Хранить не больше %lld записей</string>
+			<key>many</key>
+			<string>Хранить не больше %lld записей</string>
+			<key>one</key>
+			<string>Хранить не больше %lld записи</string>
+			<key>other</key>
+			<string>Хранить не больше %lld записей</string>
+		</dict>
+	</dict>
+	<key>Recovered %lld interrupted meeting recordings</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Восстановлены %lld прерванные записи встреч</string>
+			<key>many</key>
+			<string>Восстановлено %lld прерванных записей встреч</string>
+			<key>one</key>
+			<string>Восстановлена %lld прерванная запись встречи</string>
+			<key>other</key>
+			<string>Восстановлены %lld прерванные записи встреч</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

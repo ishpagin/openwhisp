@@ -175,10 +175,10 @@ struct AgentBridgePane: View {
         // standing deny, a question mark for "asks", a dash for undecided.
         let (symbol, text, color): (String, String, Color) = {
             switch policy {
-            case .always:       return ("checkmark.circle.fill", "always", .green)
-            case .whileRunning: return ("checkmark.circle", "this run", .green)
-            case .askEveryTime: return ("questionmark.circle", "asks", .secondary)
-            case .denied:       return ("slash.circle.fill", "denied", .red)
+            case .always:       return ("checkmark.circle.fill", String(localized: "always"), .green)
+            case .whileRunning: return ("checkmark.circle", String(localized: "this run"), .green)
+            case .askEveryTime: return ("questionmark.circle", String(localized: "asks"), .secondary)
+            case .denied:       return ("slash.circle.fill", String(localized: "denied"), .red)
             case nil:           return ("minus.circle", "—", .secondary)
             }
         }()
@@ -205,7 +205,7 @@ struct AgentBridgePane: View {
     private func lastCallSuffix(_ record: AgentClientRecord) -> String? {
         guard let last = record.lastCall else { return nil }
         let tool = record.lastTool.map { " · \($0)" } ?? ""
-        return "Last: \(Self.relativeFormatter.localizedString(for: last, relativeTo: Date()))\(tool)"
+        return String(localized: "Last: \(Self.relativeFormatter.localizedString(for: last, relativeTo: Date()))\(tool)")
     }
 
     private func copyToClipboard(_ text: String) {

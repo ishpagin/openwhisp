@@ -183,7 +183,7 @@ class AppState: ObservableObject {
                 requiresApproval: launchAtLoginService.requiresApproval
             )
             if outcome.needsApprovalMessage {
-                error = "OpenWhisp was added to Login Items but needs your approval in System Settings > General > Login Items."
+                error = String(localized: "OpenWhisp was added to Login Items but needs your approval in System Settings > General > Login Items.")
             }
             if outcome.resolvedValue != launchAtLogin {
                 launchAtLogin = outcome.resolvedValue
@@ -312,7 +312,7 @@ class AppState: ObservableObject {
             engineSwitchNotice = nil
             if transcriptionEngine == "whisperKit", outputMode == "liveChunks" {
                 outputMode = "preview"
-                engineSwitchNotice = "Live typing isn't available with WhisperKit — output switched to “Preview, then insert”."
+                engineSwitchNotice = String(localized: "Live typing isn't available with WhisperKit — output switched to “Preview, then insert”.")
             }
             // Rebuild + rewire the file engine so switching backends takes effect
             // without an app restart (the Whisper-family path uses `whisperEngine`).
@@ -990,15 +990,15 @@ class AppState: ObservableObject {
         // overlay subtitle mirrors the pipeline, not one engine's callback.
         didSet { streamOverlay.publishPartial(streamingText) }
     }
-    @Published var statusMessage: String = "Ready"
+    @Published var statusMessage: String = String(localized: "Ready")
     @Published var error: String?
     @Published var whisperWorkerStatus: String = "Not started"
-    @Published var translationStatus: String = "Not configured"
+    @Published var translationStatus: String = String(localized: "Not configured")
     /// Explanation for a settings change made on the user's behalf while
     /// switching engines (e.g. WhisperKit snapping "Type live" to Preview).
     /// Session-only, shown as a callout in Settings › Models; never persisted.
     @Published var engineSwitchNotice: String? = nil
-    @Published var modelDownloadStatus: String = "Not checked"
+    @Published var modelDownloadStatus: String = String(localized: "Not checked")
     @Published var isModelDownloading = false
     /// Download completion fraction in 0.0...1.0, or `nil` when the total size
     /// is unknown (indeterminate progress — fall back to a spinner).
@@ -1634,11 +1634,11 @@ class AppState: ObservableObject {
     var hotkeyHelpText: String {
         let trigger: String
         switch triggerMode {
-        case "fn":     trigger = "Release Fn"
-        case "custom": trigger = "Release \(customTrigger.displayName)"
-        default:       trigger = "Release Control+Space"
+        case "fn":     trigger = "Fn"
+        case "custom": trigger = customTrigger.displayName
+        default:       trigger = "Control+Space"
         }
-        return "\(trigger) to insert - Esc to cancel"
+        return String(localized: "Release \(trigger) to insert - Esc to cancel")
     }
 
     /// The engine-facing language setting: always the user's spoken language
@@ -1998,7 +1998,7 @@ class AppState: ObservableObject {
                 case .error(let msg):
                     self.isArming = false
                     self.error = msg
-                    self.statusMessage = "Error"
+                    self.statusMessage = String(localized: "Error")
                     self.isRecording = false
                     self.sessionOutcome = .error(message: msg)
                     self.finishSessionUI()
@@ -2026,7 +2026,7 @@ class AppState: ObservableObject {
                 self?.inputMonitoringGranted = isGranted
                 self?.refreshPermissionBanners()
                 if !isGranted {
-                    self?.error = "Input Monitoring is not available for this app build. Remove and re-add OpenWhisp in System Settings, then quit and reopen the app."
+                    self?.error = String(localized: "Input Monitoring is not available for this app build. Remove and re-add OpenWhisp in System Settings, then quit and reopen the app.")
                 }
             }
         }
@@ -2079,11 +2079,11 @@ class AppState: ObservableObject {
                     if self.isTranscribing && self.livePipelineIsDrained {
                         self.completeFinalText(self.currentSessionText)
                     }
-                    self.statusMessage = self.isTranscribing ? "Finalizing..." : AudioInputRouter.listeningStatus(microphoneID: self.microphoneID)
+                    self.statusMessage = self.isTranscribing ? String(localized: "Finalizing...") : AudioInputRouter.listeningStatus(microphoneID: self.microphoneID)
                     return
                 }
                 self.error = msg
-                self.statusMessage = "Error"
+                self.statusMessage = String(localized: "Error")
                 self.isTranscribing = false
                 self.sessionOutcome = .error(message: msg)
                 self.finishSessionUI()
@@ -2091,7 +2091,7 @@ class AppState: ObservableObject {
         }
         whisperEngine.onProgress = { [weak self] pct in
             Task { @MainActor in
-                self?.statusMessage = "Transcribing... \(pct)%"
+                self?.statusMessage = String(localized: "Transcribing... \(pct)%")
             }
         }
         whisperEngine.onWorkerStatus = { [weak self] status in
@@ -2152,7 +2152,7 @@ class AppState: ObservableObject {
                 guard !StreamingRoutePolicy.isStaleStreamingCallback(
                     callbackSessionID: sessionID, activeSessionID: self.activeSessionID) else { return }
                 self.error = message
-                self.statusMessage = "Streaming Error"
+                self.statusMessage = String(localized: "Streaming Error")
                 self.isRecording = false
                 self.isTranscribing = false
                 self.isAppleSpeechSession = false
@@ -2204,7 +2204,7 @@ class AppState: ObservableObject {
     private func failStuckModelLoad(sessionID: UUID) {
         guard sessionID == activeSessionID, isArming, !isRecording else { return }
         error = StreamingRoutePolicy.stuckModelLoadMessage
-        statusMessage = "Model load timed out"
+        statusMessage = String(localized: "Model load timed out")
         sessionOutcome = .error(message: "model load timed out")
         finishSessionUI()
     }
@@ -2347,7 +2347,7 @@ class AppState: ObservableObject {
             // Long silence after speech in a forgotten locked session — deliver
             // whatever was captured, exactly as a stop tap would.
             lockSafetyDetector = nil
-            statusMessage = "Stopped — silence"
+            statusMessage = String(localized: "Stopped — silence")
             stopDictation()
         }
     }
@@ -2403,7 +2403,7 @@ class AppState: ObservableObject {
         // dictation while one is recording (the reverse guard lives in the menu's
         // Start Meeting item / startMeeting).
         if meetingInProgress {
-            statusMessage = "Stop the meeting before dictating"
+            statusMessage = String(localized: "Stop the meeting before dictating")
             return
         }
         // MAK-76 / TTS-gating: while the agent's question is being read the mic is
@@ -2548,7 +2548,7 @@ class AppState: ObservableObject {
         if refineFlow.isActive && !isRecording && !isTranscribing && !sessionActive {
             refineFlow.reset()
             syncRefineUI()
-            statusMessage = "Cancelled"
+            statusMessage = String(localized: "Cancelled")
             finishSessionUI()
             return
         }
@@ -2559,7 +2559,7 @@ class AppState: ObservableObject {
             agentAnnouncer.stopSpeaking()
             sessionOutcome = .cancelled
             finishSessionUI()
-            statusMessage = "Cancelled"
+            statusMessage = String(localized: "Cancelled")
             return
         }
         guard isRecording || isTranscribing || sessionActive else { return }
@@ -2595,7 +2595,7 @@ class AppState: ObservableObject {
         // MAK-34: drop any captured screen context so a cancelled session can never
         // leak surrounding text into a later refine.
         sessionScreenContext = nil
-        statusMessage = "Cancelled"
+        statusMessage = String(localized: "Cancelled")
         finishSessionUI()
     }
 
@@ -2604,7 +2604,7 @@ class AppState: ObservableObject {
     /// the clipboard/history, and ensures no half-started session lingers.
     private func refuseDictationIntoSecureField() {
         error = nil
-        statusMessage = "Won't dictate into a password field"
+        statusMessage = String(localized: "Won't dictate into a password field")
         // Belt-and-suspenders: make sure no session state is left active.
         sessionActive = false
         pendingStop = false
@@ -2827,7 +2827,7 @@ class AppState: ObservableObject {
     /// would land in a dead session. Callers that must ALWAYS hear back (the
     /// Agent Bridge blocks a thread on the completion) pass false.
     private func ensureBundledLLMReady(
-        statusWhileLoading: String = "Loading local model…",
+        statusWhileLoading: String = String(localized: "Loading local model…"),
         quiesceWhisper: Bool = false,
         boundToSession: Bool = true,
         provider: String? = nil,
@@ -2849,13 +2849,13 @@ class AppState: ObservableObject {
         guard bundledLLMRuntimeAvailable else {
             // Not a user-fixable state: this copy of the app was packaged
             // without the llama runtime. Name the real problem.
-            translationStatus = "This build doesn't include the built-in AI runtime"
+            translationStatus = String(localized: "This build doesn't include the built-in AI runtime")
             fallback()
             return
         }
 
         guard bundledLLMModelInstalled else {
-            translationStatus = "Built-in model not downloaded"
+            translationStatus = String(localized: "Built-in model not downloaded")
             fallback()
             return
         }
@@ -2895,7 +2895,7 @@ class AppState: ObservableObject {
                     })
                 case .failure:
                     engine.requestFinished()
-                    self.translationStatus = "Local model unavailable"
+                    self.translationStatus = String(localized: "Local model unavailable")
                     fallback()
                 }
             }
@@ -2905,7 +2905,7 @@ class AppState: ObservableObject {
     func ensureLLMModelExists() {
         let path = selectedLLMModelPath()
         guard !FileManager.default.fileExists(atPath: path) else {
-            llmModelDownloadStatus = "Installed: \(URL(fileURLWithPath: path).lastPathComponent)"
+            llmModelDownloadStatus = String(localized: "Installed: \(URL(fileURLWithPath: path).lastPathComponent)")
             isLLMModelDownloading = false
             llmModelDownloadFailed = false
             llmModelDownloadProgress = nil
@@ -2917,7 +2917,7 @@ class AppState: ObservableObject {
         guard let entry = Self.bundledLLMManifest()?.first(where: { $0.id == bundledLLMModel }),
               let url = URL(string: entry.url) else {
             llmModelDownloadFailed = true
-            llmModelDownloadStatus = "No download URL for \(bundledLLMModel)"
+            llmModelDownloadStatus = String(localized: "No download URL for \(bundledLLMModel)")
             return
         }
 
@@ -2926,7 +2926,7 @@ class AppState: ObservableObject {
         isLLMModelDownloading = true
         llmModelDownloadFailed = false
         llmModelDownloadProgress = nil
-        llmModelDownloadStatus = "Downloading \(fileName)..."
+        llmModelDownloadStatus = String(localized: "Downloading \(fileName)...")
 
         Task {
             do {
@@ -2941,7 +2941,7 @@ class AppState: ObservableObject {
                     self.isLLMModelDownloading = false
                     self.llmModelDownloadProgress = 1.0
                     self.llmModelDownloadFailed = false
-                    self.llmModelDownloadStatus = "Installed: \(fileName)"
+                    self.llmModelDownloadStatus = String(localized: "Installed: \(fileName)")
                     self.warmLlamaServerIfPossible()
                 }
             } catch {
@@ -2951,8 +2951,8 @@ class AppState: ObservableObject {
                     self.isLLMModelDownloading = false
                     self.llmModelDownloadProgress = nil
                     self.llmModelDownloadFailed = true
-                    self.llmModelDownloadStatus = "Download failed: \(fileName)"
-                    self.error = "Built-in model download failed: \(error.localizedDescription)"
+                    self.llmModelDownloadStatus = String(localized: "Download failed: \(fileName)")
+                    self.error = String(localized: "Built-in model download failed: \(error.localizedDescription)")
                 }
             }
         }
@@ -3064,14 +3064,14 @@ class AppState: ObservableObject {
     /// is the belt-and-suspenders guard. Returns nil on success, else an error message.
     @discardableResult
     func removeModel(_ item: ModelStorage.Item) -> String? {
-        guard !item.isActive else { return "Can't remove the model that's currently in use." }
+        guard !item.isActive else { return String(localized: "Can't remove the model that's currently in use.") }
         do {
             try FileManager.default.removeItem(atPath: item.path)
             // WhisperKit removals change the staged set the picker reads.
             if item.kind == .whisperKit { refreshWhisperKitStagedModels() }
             return nil
         } catch {
-            return "Couldn't remove: \(error.localizedDescription)"
+            return String(localized: "Couldn't remove: \(error.localizedDescription)")
         }
     }
 
@@ -3083,7 +3083,7 @@ class AppState: ObservableObject {
         whisperKitDownloadFailed = false
         whisperKitDownloadProgress = 0
         let label = WhisperKitModelCatalog.displayInfo(for: model).label
-        whisperKitDownloadStatus = "Downloading \(label)…"
+        whisperKitDownloadStatus = String(localized: "Downloading \(label)…")
 
         Task { @MainActor in
             do {
@@ -3097,10 +3097,10 @@ class AppState: ObservableObject {
                             "Downloading \(label)… \(Int(fraction * 100))%"
                     }
                 }
-                self.whisperKitDownloadStatus = "\(label) installed"
+                self.whisperKitDownloadStatus = String(localized: "\(label) installed")
                 self.refreshWhisperKitStagedModels()
             } catch {
-                self.whisperKitDownloadStatus = "Download failed: \(error.localizedDescription)"
+                self.whisperKitDownloadStatus = String(localized: "Download failed: \(error.localizedDescription)")
                 // Discrete flag, not just status text: the onboarding model step
                 // keys its retryable failure card on this (a text-only signal left
                 // it spinning forever behind "Preparing your speech model").
@@ -3233,15 +3233,15 @@ class AppState: ObservableObject {
             // fail closed with a clear message, no spawn).
             switch AgentCLIProvider.buildCommand(config: activeAgentCLIConfig) {
             case .failure(.emptyCommand):
-                translationStatus = "Enter the agent CLI command first"
+                translationStatus = String(localized: "Enter the agent CLI command first")
                 return
             case .failure(.transcriptInArgs):
-                translationStatus = "Remove \(AgentCLIProvider.transcriptSentinel) from the arguments"
+                translationStatus = String(localized: "Remove \(AgentCLIProvider.transcriptSentinel) from the arguments")
                 return
             case .success:
                 break
             }
-            translationStatus = "Testing agent CLI…"
+            translationStatus = String(localized: "Testing agent CLI…")
             let config = activeAgentCLIConfig
             // Actually run the CLI on a tiny probe off the main actor (it's a
             // blocking Process spawn). Fail-open: identical output = the CLI didn't
@@ -3255,72 +3255,72 @@ class AppState: ObservableObject {
                 if output == probe {
                     // Ran but returned the original — either the CLI isn't installed
                     // (fail-open kept the input) or it genuinely made no change.
-                    self.translationStatus = "Agent CLI ran (no change / not installed)"
+                    self.translationStatus = String(localized: "Agent CLI ran (no change / not installed)")
                 } else {
-                    self.translationStatus = "Agent CLI working"
+                    self.translationStatus = String(localized: "Agent CLI working")
                 }
             }
 
         case "bundled":
             guard bundledLLMRuntimeAvailable else {
-                translationStatus = "This build doesn't include the built-in AI runtime"
+                translationStatus = String(localized: "This build doesn't include the built-in AI runtime")
                 return
             }
             guard bundledLLMModelInstalled else {
-                translationStatus = "Built-in model not downloaded"
+                translationStatus = String(localized: "Built-in model not downloaded")
                 return
             }
-            translationStatus = "Loading built-in model…"
+            translationStatus = String(localized: "Loading built-in model…")
             // Route through the same readiness path refine uses, so a passing
             // test means refine will actually work.
-            ensureBundledLLMReady(statusWhileLoading: "Loading built-in model…", work: { [weak self] done in
+            ensureBundledLLMReady(statusWhileLoading: String(localized: "Loading built-in model…"), work: { [weak self] done in
                 guard let self else { done(); return }
                 self.translationService.validate(endpoint: self.llmEndpoint, model: self.llmModel) { result in
                     Task { @MainActor in
                         done()
                         switch result {
                         case .success:
-                            self.translationStatus = "Built-in model working"
+                            self.translationStatus = String(localized: "Built-in model working")
                         case .failure(let error):
-                            self.translationStatus = "Built-in model test failed"
-                            self.error = "Built-in model test failed: \(error.localizedDescription)"
+                            self.translationStatus = String(localized: "Built-in model test failed")
+                            self.error = String(localized: "Built-in model test failed: \(error.localizedDescription)")
                         }
                     }
                 }
             }, fallback: { [weak self] in
-                self?.translationStatus = "Built-in model unavailable"
+                self?.translationStatus = String(localized: "Built-in model unavailable")
             })
 
         case "local":
-            translationStatus = "Testing server…"
+            translationStatus = String(localized: "Testing server…")
             translationService.validate(endpoint: llmEndpoint, model: llmModel) { [weak self] result in
                 Task { @MainActor in
                     guard let self else { return }
                     switch result {
                     case .success:
-                        self.translationStatus = "Server reachable"
+                        self.translationStatus = String(localized: "Server reachable")
                     case .failure(let error):
-                        self.translationStatus = "Server test failed"
-                        self.error = "Server test failed: \(error.localizedDescription)"
+                        self.translationStatus = String(localized: "Server test failed")
+                        self.error = String(localized: "Server test failed: \(error.localizedDescription)")
                     }
                 }
             }
 
         default:
             guard !openAIAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                translationStatus = "Add your OpenAI API key first"
+                translationStatus = String(localized: "Add your OpenAI API key first")
                 return
             }
-            translationStatus = "Validating key…"
+            translationStatus = String(localized: "Validating key…")
             translationService.validate(endpoint: llmEndpoint, model: llmModel) { [weak self] result in
                 Task { @MainActor in
                     guard let self else { return }
                     switch result {
                     case .success:
-                        self.translationStatus = "OpenAI key valid"
+                        self.translationStatus = String(localized: "OpenAI key valid")
                     case .failure(let error):
-                        self.translationStatus = "OpenAI key check failed"
-                        self.error = "OpenAI key check failed: \(error.localizedDescription)"
+                        self.translationStatus = String(localized: "OpenAI key check failed")
+                        self.error = String(localized: "OpenAI key check failed: \(error.localizedDescription)")
                     }
                 }
             }
@@ -3437,7 +3437,7 @@ class AppState: ObservableObject {
                     onStuck: { [weak self] in self?.failStuckModelLoad(sessionID: sessionID) })
             } catch {
                 self.error = error.localizedDescription
-                self.statusMessage = "Streaming Error"
+                self.statusMessage = String(localized: "Streaming Error")
                 self.isAppleSpeechSession = false
                 self.sessionOutcome = .error(message: error.localizedDescription)
                 self.finishSessionUI()
@@ -3447,7 +3447,7 @@ class AppState: ObservableObject {
         AVCaptureDevice.requestAccess(for: .audio) { granted in
             Task { @MainActor in
                 guard granted else {
-                    self.error = "Microphone access denied. Check System Settings."
+                    self.error = String(localized: "Microphone access denied. Check System Settings.")
                     self.isAppleSpeechSession = false
                     self.sessionOutcome = .error(message: "microphone access denied")
                     self.finishSessionUI()
@@ -3460,7 +3460,7 @@ class AppState: ObservableObject {
                     AppleSpeechEngine.requestAuthorization { status in
                         Task { @MainActor in
                             guard status == .authorized else {
-                                self.error = "Speech recognition access denied. Check System Settings."
+                                self.error = String(localized: "Speech recognition access denied. Check System Settings.")
                                 self.isAppleSpeechSession = false
                                 self.sessionOutcome = .error(message: "speech recognition access denied")
                                 self.finishSessionUI()
@@ -3478,7 +3478,7 @@ class AppState: ObservableObject {
         guard isAppleSpeechSession else { return }
         isRecording = false
         isTranscribing = true
-        statusMessage = "Finalizing..."
+        statusMessage = String(localized: "Finalizing...")
         // Keep the overlay up through finalize so a follow-up double-tap (refine)
         // transitions by COLOR rather than a disappear/reappear flicker. It's hidden
         // at the true end (insert / finishSessionUI).
@@ -3530,7 +3530,7 @@ class AppState: ObservableObject {
         // Defensive privacy guard: don't paste a live partial into a secure field
         // if focus moved to one mid-session. Fail-open on detection errors.
         guard !SecureFieldDetector.focusedFieldIsSecure() else {
-            statusMessage = "Won't dictate into a password field"
+            statusMessage = String(localized: "Won't dictate into a password field")
             return
         }
         let insertion = appleLiveInsertedText.isEmpty ? delta : " \(delta)"
@@ -3600,7 +3600,7 @@ class AppState: ObservableObject {
         // Mic exclusivity (MAK-50): defense-in-depth for callers that bypass
         // startDictation (which carries the primary guard).
         if meetingInProgress {
-            statusMessage = "Stop the meeting before dictating"
+            statusMessage = String(localized: "Stop the meeting before dictating")
             return
         }
         guard !SecureFieldDetector.focusedFieldIsSecure() else {
@@ -3614,7 +3614,7 @@ class AppState: ObservableObject {
         AVCaptureDevice.requestAccess(for: .audio) { granted in
             Task { @MainActor in
                 guard granted else {
-                    self.error = "Microphone access denied. Check System Settings."
+                    self.error = String(localized: "Microphone access denied. Check System Settings.")
                     self.sessionOutcome = .error(message: "microphone access denied")
                     self.finishSessionUI()
                     return
@@ -3653,7 +3653,7 @@ class AppState: ObservableObject {
         guard isRecording else { return }
         isStreamingSession = false
         isTranscribing = true
-        statusMessage = "Finalizing..."
+        statusMessage = String(localized: "Finalizing...")
         // Keep the overlay up through transcription (it shows the violet "finalizing"
         // pulse + a status caption) so the user gets feedback during the load+decode
         // window — which can be seconds, or much longer on a cold WhisperKit model
@@ -3673,7 +3673,7 @@ class AppState: ObservableObject {
                 }
                 guard let path = wavPath else {
                     self.isTranscribing = false
-                    self.statusMessage = "Ready"
+                    self.statusMessage = String(localized: "Ready")
                     self.sessionOutcome = .empty
                     self.finishSessionUI()
                     return
@@ -3695,7 +3695,7 @@ class AppState: ObservableObject {
         // Mic exclusivity (MAK-50): defense-in-depth for callers that bypass
         // startDictation (which carries the primary guard).
         if meetingInProgress {
-            statusMessage = "Stop the meeting before dictating"
+            statusMessage = String(localized: "Stop the meeting before dictating")
             return
         }
         guard !SecureFieldDetector.focusedFieldIsSecure() else {
@@ -3709,7 +3709,7 @@ class AppState: ObservableObject {
         AVCaptureDevice.requestAccess(for: .audio) { granted in
             Task { @MainActor in
                 guard granted else {
-                    self.error = "Microphone access denied."
+                    self.error = String(localized: "Microphone access denied.")
                     self.sessionOutcome = .error(message: "microphone access denied")
                     self.finishSessionUI()
                     return
@@ -3774,7 +3774,7 @@ class AppState: ObservableObject {
         isStreamingSession = false
         acceptingLiveChunks = false
         isTranscribing = true
-        statusMessage = isPreviewSession ? "Polishing..." : "Finalizing..."
+        statusMessage = isPreviewSession ? String(localized: "Polishing...") : String(localized: "Finalizing...")
         // Preview keeps the overlay up through the polish step so the user sees
         // the captured transcript + "Polishing..." before the single paste.
         // (finishSessionUI hides it after insertCompletedText.)
@@ -3830,7 +3830,7 @@ class AppState: ObservableObject {
         syncRefineUI()
         currentSessionText = ""
         streamingText = ""
-        statusMessage = "Ready"
+        statusMessage = String(localized: "Ready")
         finishSessionUI()
     }
 
@@ -3888,7 +3888,7 @@ class AppState: ObservableObject {
         // the overlay shows a wait cue so the user doesn't speak into the gap and
         // lose the first word(s). `.recording` clears isArming.
         isArming = true
-        statusMessage = "Starting..."
+        statusMessage = String(localized: "Starting...")
         startElapsedTimer()
         // Agent sessions force the overlay on; a captions capture forces it off
         // (it would sit in the middle of the streamed screen) — OverlayVisibilityPolicy.
@@ -3912,7 +3912,7 @@ class AppState: ObservableObject {
                 if isTranscribing && livePipelineIsDrained {
                     completeFinalText(currentSessionText)
                 } else {
-                    statusMessage = isTranscribing ? "Finalizing..." : AudioInputRouter.listeningStatus(microphoneID: microphoneID)
+                    statusMessage = isTranscribing ? String(localized: "Finalizing...") : AudioInputRouter.listeningStatus(microphoneID: microphoneID)
                 }
             } else if isTranscribing {
                 completeFinalText(currentSessionText)
@@ -3943,7 +3943,7 @@ class AppState: ObservableObject {
     private func enqueueLiveChunk(_ path: URL) {
         let id = livePipeline.enqueue()
         liveChunkURLs[id] = path
-        statusMessage = isTranscribing ? "Finalizing..." : "Queued chunk #\(livePipeline.queuedCount)..."
+        statusMessage = isTranscribing ? String(localized: "Finalizing...") : String(localized: "Queued chunk #\(livePipeline.queuedCount)...")
         processNextLiveChunk()
     }
 
@@ -3951,7 +3951,7 @@ class AppState: ObservableObject {
         guard isLiveChunkSession else { return }
         let dispatched = livePipeline.dispatchable()
         guard !dispatched.isEmpty else { return }
-        statusMessage = isTranscribing ? "Finalizing..." : "Transcribing chunks..."
+        statusMessage = isTranscribing ? String(localized: "Finalizing...") : String(localized: "Transcribing chunks...")
         for id in dispatched {
             // Hand the file to whisper (deleteWhenDone: true) and stop tracking it
             // here, so cleanup on cancel only removes still-undispatched files —
@@ -4023,7 +4023,7 @@ class AppState: ObservableObject {
             return
         }
 
-        statusMessage = "Rephrasing chunk..."
+        statusMessage = String(localized: "Rephrasing chunk...")
         let sessionID = activeSessionID
 
         // Insert the raw chunk and advance the pipeline — used as the fallback
@@ -4083,15 +4083,15 @@ class AppState: ObservableObject {
                         if guardChunk {
                             self.refineDebug("language guard REJECTED chunk cleanup (looked translated); keeping raw chunk")
                             textToInsert = item
-                            self.translationStatus = "Kept your language (cleanup translated)"
+                            self.translationStatus = String(localized: "Kept your language (cleanup translated)")
                         } else {
                             textToInsert = cleaned.isEmpty ? item : cleaned
-                            self.translationStatus = cleaned.isEmpty ? "LLM returned empty chunk" : "Rephrased"
+                            self.translationStatus = cleaned.isEmpty ? String(localized: "LLM returned empty chunk") : String(localized: "Rephrased")
                         }
                     case .failure(let error):
                         textToInsert = item
-                        self.translationStatus = "Rephrase failed"
-                        self.error = "Chunk rephrase failed: \(error.localizedDescription)"
+                        self.translationStatus = String(localized: "Rephrase failed")
+                        self.error = String(localized: "Chunk rephrase failed: \(error.localizedDescription)")
                     }
 
                     self.insertLiveChunk(textToInsert)
@@ -4124,7 +4124,7 @@ class AppState: ObservableObject {
         // insertCompletedText). Ordering/drain machinery still runs the chunk
         // through this single choke point, just without the side effect.
         guard !isPreviewSession else {
-            statusMessage = "Previewing: \(text.prefix(40))..."
+            statusMessage = String(localized: "Previewing: \(String(text.prefix(40)))...")
             return
         }
 
@@ -4136,7 +4136,7 @@ class AppState: ObservableObject {
         // became focused mid-session. The text stays captured in currentSessionText
         // for the overlay, but is never typed into a password field. Fail-open.
         guard !SecureFieldDetector.focusedFieldIsSecure() else {
-            statusMessage = "Won't dictate into a password field"
+            statusMessage = String(localized: "Won't dictate into a password field")
             return
         }
 
@@ -4146,7 +4146,7 @@ class AppState: ObservableObject {
             mode: currentInsertionMode,
             restoreClipboard: restoreClipboard
         )
-        statusMessage = "Inserted: \(text.prefix(40))..."
+        statusMessage = String(localized: "Inserted: \(String(text.prefix(40)))...")
     }
 
     /// Session-final choke point (every dictation path funnels here). When the
@@ -4160,7 +4160,7 @@ class AppState: ObservableObject {
             return
         }
         isTranscribing = true
-        statusMessage = "Translating…"
+        statusMessage = String(localized: "Translating…")
         // Substitutions key on what the engine HEARD (spoken language) — run them
         // BEFORE translation or a source-language rule can never fire (MAK-95);
         // fired IDs recorded here (the later postProcess sees only English).
@@ -4174,8 +4174,8 @@ class AppState: ObservableObject {
             guard let self, sessionID == self.activeSessionID else { return }
             if translated == nil {
                 self.translationStatus = AppleTextTranslation.lastError.map {
-                    "Kept original text — \($0)"
-                } ?? "Kept original text — translation unavailable"
+                    String(localized: "Kept original text — \($0)")
+                } ?? String(localized: "Kept original text — translation unavailable")
             }
             // Fallback keeps the SUBSTITUTED transcript (never-lose-text).
             self.deliverFinalText(translated ?? prepared)
@@ -4242,7 +4242,7 @@ class AppState: ObservableObject {
         guard !finalText.isEmpty else {
             isTranscribing = false
             sessionOutcome = .empty
-            statusMessage = "No speech detected"
+            statusMessage = String(localized: "No speech detected")
             finishSessionUI()
             return
         }
@@ -4313,11 +4313,11 @@ class AppState: ObservableObject {
                 case .success(let processedText):
                     let cleaned = self.postProcess(processedText)
                     guard !cleaned.isEmpty else {
-                        self.error = "The LLM returned empty text."
-                        self.translationStatus = "Refinement failed"
+                        self.error = String(localized: "The LLM returned empty text.")
+                        self.translationStatus = String(localized: "Refinement failed")
                         self.openAIEnhancementEnabledForSession = false
                         self.insertCompletedText(finalText, originalText: finalText)
-                        self.statusMessage = "Refinement failed; inserted local text"
+                        self.statusMessage = String(localized: "Refinement failed; inserted local text")
                         return
                     }
                     // Language guard (fix): small cleanup models sometimes TRANSLATE
@@ -4348,7 +4348,7 @@ class AppState: ObservableObject {
                         input: finalText, output: cleaned, expectedOutputScript: expectedScript
                     ) {
                         self.refineDebug("language guard REJECTED cleanup (looked translated); keeping raw transcript")
-                        self.translationStatus = "Kept your language (cleanup translated)"
+                        self.translationStatus = String(localized: "Kept your language (cleanup translated)")
                         self.rememberLastDictation(finalText)
                         self.insertCompletedText(finalText, originalText: finalText)
                         return
@@ -4357,11 +4357,11 @@ class AppState: ObservableObject {
                     self.rememberLastDictation(cleaned)
                     self.insertCompletedText(cleaned, originalText: finalText)
                 case .failure(let error):
-                    self.error = "Post-processing failed: \(error.localizedDescription)"
-                    self.translationStatus = "Refinement failed"
+                    self.error = String(localized: "Post-processing failed: \(error.localizedDescription)")
+                    self.translationStatus = String(localized: "Refinement failed")
                     self.openAIEnhancementEnabledForSession = false
                     self.insertCompletedText(finalText, originalText: finalText)
-                    self.statusMessage = "Refinement failed; inserted local text"
+                    self.statusMessage = String(localized: "Refinement failed; inserted local text")
                 }
             }
         }, fallback: { [weak self] in
@@ -4369,7 +4369,7 @@ class AppState: ObservableObject {
             self.isTranscribing = false
             self.openAIEnhancementEnabledForSession = false
             self.insertCompletedText(finalText, originalText: finalText)
-            self.statusMessage = "Built-in model unavailable; inserted local text"
+            self.statusMessage = String(localized: "Built-in model unavailable; inserted local text")
         })
     }
 
@@ -4394,7 +4394,7 @@ class AppState: ObservableObject {
     /// is the instruction. Applied when Fn is released (see completeFinalText).
     func armRefineMidSession() {
         guard InstructionChain.isAvailable(outputMode: outputMode, llmConfigured: llmConfigured, enabled: instructionChainEnabled) else {
-            statusMessage = "Set up an AI provider to use Refine"
+            statusMessage = String(localized: "Set up an AI provider to use Refine")
             return
         }
         guard refineContentSnapshot == nil else { return }   // already armed this session
@@ -4433,7 +4433,7 @@ class AppState: ObservableObject {
             // voice — that command carries its own material. See
             // `PluginHost.armsWithoutContent`.
             guard PluginHost.shared.armsWithoutContent else {
-                statusMessage = "Nothing to refine yet — dictate first, then tap Refine"
+                statusMessage = String(localized: "Nothing to refine yet — dictate first, then tap Refine")
                 return
             }
             content = ""
@@ -4442,7 +4442,7 @@ class AppState: ObservableObject {
         refineContentSnapshot = content
         refineContentFromSelection = fromSelection
         refineArmed = true                       // overlay refine cue
-        statusMessage = "Refine: now speak your instruction…"
+        statusMessage = String(localized: "Refine: now speak your instruction…")
         refineDebug("armRefineMidSession content=\"\(content.prefix(30))\" fromSelection=\(fromSelection)")
 
         // An IDLE arm (no session running) has no visible UI — nothing changes
@@ -4460,7 +4460,7 @@ class AppState: ObservableObject {
                 self.refineContentSnapshot = nil
                 self.refineContentFromSelection = false
                 self.syncRefineUI()
-                self.statusMessage = "Ready"
+                self.statusMessage = String(localized: "Ready")
                 self.refineDebug("idle refine arm expired")
                 // The delayed post-dictation hide skips while refineArmed (the arm
                 // owns the overlay) — so when an idle arm expires with the overlay
@@ -4530,7 +4530,7 @@ class AppState: ObservableObject {
         isRecording = false
         isTranscribing = true
         streamingText = target
-        statusMessage = "Refining…"
+        statusMessage = String(localized: "Refining…")
         translationStatus = statusMessage
         if showOverlay, !overlayIsVisible {
             overlayController?.show()
@@ -4544,7 +4544,7 @@ class AppState: ObservableObject {
         let userPayload = InstructionChain.userPayload(instruction: instruction, text: target)
         refineDebug("applyRefineLLM provider=\(llmProvider) sessionID=\(sessionID.uuidString.prefix(8))")
 
-        ensureBundledLLMReady(statusWhileLoading: "Refining…", quiesceWhisper: true, work: { [weak self] done in
+        ensureBundledLLMReady(statusWhileLoading: String(localized: "Refining…"), quiesceWhisper: true, work: { [weak self] done in
             guard let self else { done(); return }
             self.refineDebug("applyRefineLLM POST to \(self.llmEndpoint.baseURL) model=\"\(self.llmModel)\"")
             self.translationService.processFinalText(
@@ -4610,7 +4610,7 @@ class AppState: ObservableObject {
             sessionOutcome = .secureField
             streamingText = ""
             currentSessionText = ""
-            statusMessage = "Won't dictate into a password field"
+            statusMessage = String(localized: "Won't dictate into a password field")
             finishSessionUI()
             return
         }
@@ -4634,7 +4634,7 @@ class AppState: ObservableObject {
             // `text` here is the final result the caller gets — fire rules over it.
             // Only rules that opted into agent sessions (RuleSessionMode) will match.
             fireRules(hook: .llmComplete, text: text)
-            statusMessage = "Done"
+            statusMessage = String(localized: "Done")
             finishSessionUI(delay: 0.8)
             return
         }
@@ -4645,7 +4645,7 @@ class AppState: ObservableObject {
         // keeps the original), so a broken script can't break dictation.
         var text = text
         if scriptPostProcessorEnabled, !scriptPostProcessorPath.isEmpty {
-            statusMessage = "Running script..."
+            statusMessage = String(localized: "Running script...")
             text = ScriptRunner.run(text, scriptPath: scriptPostProcessorPath)
         }
 
@@ -4773,8 +4773,8 @@ class AppState: ObservableObject {
         let finalWasEnhanced = shouldEnhanceCurrentSession
             && (!isLiveChunkSession || isPreviewSession)
         statusMessage = finalWasEnhanced
-            ? "Enhanced: \(text.prefix(50))..."
-            : "Done: \(originalText.prefix(50))..."
+            ? String(localized: "Enhanced: \(String(text.prefix(50)))...")
+            : String(localized: "Done: \(String(originalText.prefix(50)))...")
 
         // Keep the overlay up longer when AI cleanup changed the words this session, so
         // the "revert to original" control (shown while `history.first.revertTarget !=
@@ -4944,7 +4944,7 @@ class AppState: ObservableObject {
     /// Surface the "couldn't insert — text is on the clipboard" fallback: set the
     /// status, keep/show the overlay with the cue, and auto-clear after a few seconds.
     private func showClipboardFallbackNotice() {
-        statusMessage = "Couldn't insert — copied, press ⌘V"
+        statusMessage = String(localized: "Couldn't insert — copied, press ⌘V")
         clipboardFallbackActive = true
         if showOverlay {
             if !overlayIsVisible {
@@ -5518,7 +5518,7 @@ class AppState: ObservableObject {
 
         engineSwitchNotice = nil
         error = nil
-        translationStatus = "Not configured"
+        translationStatus = String(localized: "Not configured")
     }
 
     /// Whether the GGML model for `name` is already downloaded at its default
@@ -5770,17 +5770,17 @@ class AppState: ObservableObject {
     /// leaves the entry unchanged.
     func reTranscribeHistoryEntry(_ entry: TranscriptionEntry) {
         guard let url = retainedAudioURL(for: entry) else {
-            error = "No stored audio for this entry to re-transcribe."
+            error = String(localized: "No stored audio for this entry to re-transcribe.")
             return
         }
         // One at a time: overwriting the strong ref would deallocate the in-flight
         // engine mid-transcription (undefined subprocess/callback lifetime) and its
         // result would be silently dropped.
         guard reTranscribeEngine == nil else {
-            statusMessage = "Re-transcribe already running..."
+            statusMessage = String(localized: "Re-transcribe already running...")
             return
         }
-        statusMessage = "Re-transcribing..."
+        statusMessage = String(localized: "Re-transcribing...")
         let engine = Self.makeFileEngine(for: transcriptionEngine, model: modelName, whisperKitModel: whisperKitModel)
         // Hold a strong ref until the callback fires (the local would otherwise
         // deallocate immediately). Cleared inside the callbacks.
@@ -5791,15 +5791,15 @@ class AppState: ObservableObject {
                 guard let self, rid == requestID else { return }
                 self.reTranscribeEngine = nil
                 self.applyReTranscription(text, to: entry.id)
-                self.statusMessage = "Ready"
+                self.statusMessage = String(localized: "Ready")
             }
         }
         engine.onTranscriptionError = { [weak self] rid, msg in
             Task { @MainActor in
                 guard let self, rid == requestID else { return }
                 self.reTranscribeEngine = nil
-                self.error = "Re-transcribe failed: \(msg)"
-                self.statusMessage = "Ready"
+                self.error = String(localized: "Re-transcribe failed: \(msg)")
+                self.statusMessage = String(localized: "Ready")
             }
         }
         engine.transcribe(
@@ -6242,7 +6242,7 @@ class AppState: ObservableObject {
 
     func ensureModelExists() {
         guard !FileManager.default.fileExists(atPath: modelPath) else {
-            modelDownloadStatus = "Installed: \(URL(fileURLWithPath: modelPath).lastPathComponent)"
+            modelDownloadStatus = String(localized: "Installed: \(URL(fileURLWithPath: modelPath).lastPathComponent)")
             isModelDownloading = false
             modelDownloadFailed = false
             modelDownloadProgress = nil
@@ -6257,8 +6257,8 @@ class AppState: ObservableObject {
         isModelDownloading = true
         modelDownloadFailed = false
         modelDownloadProgress = nil
-        modelDownloadStatus = "Downloading \(fileName)..."
-        statusMessage = "Downloading model..."
+        modelDownloadStatus = String(localized: "Downloading \(fileName)...")
+        statusMessage = String(localized: "Downloading model...")
 
         Task {
             do {
@@ -6274,9 +6274,9 @@ class AppState: ObservableObject {
                     self.isModelDownloading = false
                     self.modelDownloadProgress = 1.0
                     self.modelDownloadFailed = false
-                    self.modelDownloadStatus = "Installed: \(fileName)"
-                    if self.statusMessage == "Downloading model..." {
-                        self.statusMessage = "Ready"
+                    self.modelDownloadStatus = String(localized: "Installed: \(fileName)")
+                    if self.statusMessage == String(localized: "Downloading model...") {
+                        self.statusMessage = String(localized: "Ready")
                     }
                     self.warmWhisperServerIfPossible()
                 }
@@ -6287,10 +6287,10 @@ class AppState: ObservableObject {
                     self.isModelDownloading = false
                     self.modelDownloadProgress = nil
                     self.modelDownloadFailed = true
-                    self.modelDownloadStatus = "Download failed: \(fileName)"
-                    self.error = "Model download failed: \(error.localizedDescription)\nPath: \(currentModelPath)"
-                    if self.statusMessage == "Downloading model..." {
-                        self.statusMessage = "Error"
+                    self.modelDownloadStatus = String(localized: "Download failed: \(fileName)")
+                    self.error = String(localized: "Model download failed: \(error.localizedDescription)\nPath: \(currentModelPath)")
+                    if self.statusMessage == String(localized: "Downloading model...") {
+                        self.statusMessage = String(localized: "Error")
                     }
                 }
             }
@@ -6474,7 +6474,7 @@ extension AppState: AgentBridgeHost {
         // boundToSession: false — an agent refine isn't scoped to a dictation
         // session, so a user starting a dictation mid-load must not strand the
         // completion (the server's connection thread blocks on it).
-        ensureBundledLLMReady(statusWhileLoading: "Refining…", quiesceWhisper: true, boundToSession: false, work: { [weak self] done in
+        ensureBundledLLMReady(statusWhileLoading: String(localized: "Refining…"), quiesceWhisper: true, boundToSession: false, work: { [weak self] done in
             guard let self else {
                 done()
                 deliver(.failure(.domain(.internalError, message: "app deallocated", originalText: text)))
@@ -6546,7 +6546,7 @@ extension AppState: AgentBridgeHost {
             completion(result)
         }
 
-        ensureBundledLLMReady(statusWhileLoading: "Summarizing…", quiesceWhisper: true, boundToSession: false, provider: resolved.provider, work: { [weak self] done in
+        ensureBundledLLMReady(statusWhileLoading: String(localized: "Summarizing…"), quiesceWhisper: true, boundToSession: false, provider: resolved.provider, work: { [weak self] done in
             guard let self else {
                 done()
                 deliver(.failure(.domain(.internalError, message: "app deallocated", originalText: text)))

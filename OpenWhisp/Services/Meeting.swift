@@ -108,12 +108,12 @@ public enum MeetingStatus: Codable, Equatable {
     /// Short human label for a list row.
     public var label: String {
         switch self {
-        case .recorded: return "Recorded"
-        case .transcribing: return "Transcribing"
-        case .transcribed: return "Transcribed"
-        case .summarizing: return "Summarizing"
-        case .done: return "Done"
-        case .failed: return "Failed"
+        case .recorded: return String(localized: "Recorded")
+        case .transcribing: return String(localized: "Transcribing")
+        case .transcribed: return String(localized: "Transcribed")
+        case .summarizing: return String(localized: "Summarizing")
+        case .done: return String(localized: "Done")
+        case .failed: return String(localized: "Failed")
         }
     }
 

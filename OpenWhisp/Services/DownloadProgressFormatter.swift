@@ -48,14 +48,14 @@ enum DownloadProgressFormatter {
 
         guard let frac else {
             // Unknown total — show only what we've downloaded so far.
-            return Progress(fraction: nil, label: "Downloading… \(writtenLabel)")
+            return Progress(fraction: nil, label: String(localized: "Downloading… \(writtenLabel)"))
         }
 
         let percent = Int((frac * 100).rounded())
         let totalLabel = byteLabel(totalExpected)
         return Progress(
             fraction: frac,
-            label: "Downloading… \(percent)% (\(writtenLabel) / \(totalLabel))"
+            label: String(localized: "Downloading… \(percent)% (\(writtenLabel) / \(totalLabel))")
         )
     }
 }

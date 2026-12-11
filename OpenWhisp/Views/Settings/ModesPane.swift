@@ -36,10 +36,7 @@ struct ModesPane: View {
                     Text(mode.name).tag(String?.some(mode.key))
                 }
             }
-            SettingsFootnote(
-                "The active mode governs your next dictations until you change it. " +
-                "A launcher can also switch modes with openwhisp://switch-mode?key=… " +
-                "(next dictation only) or activate-mode?key=… (sticky).")
+            SettingsFootnote("The active mode governs your next dictations until you change it. A launcher can also switch modes with openwhisp://switch-mode?key=… (next dictation only) or activate-mode?key=… (sticky).")
         } header: {
             Text("Active")
         }
@@ -60,8 +57,7 @@ struct ModesPane: View {
     private var listSection: some View {
         Section {
             if appState.modes.isEmpty {
-                Text("No modes yet. Add one to bundle a tone, an AI instruction, and " +
-                     "optional overrides you can invoke by key.")
+                Text("No modes yet. Add one to bundle a tone, an AI instruction, and optional overrides you can invoke by key.")
                     .font(.callout)
                     .foregroundColor(.secondary)
                     .padding(.vertical, 6)
@@ -105,7 +101,7 @@ struct ModesPane: View {
         HStack(spacing: 0) {
             Button {
                 let n = appState.modes.count + 1
-                let mode = Mode(key: "mode-\(n)", name: "Mode \(n)", tone: .casual)
+                let mode = Mode(key: "mode-\(n)", name: String(localized: "Mode \(n)"), tone: .casual)
                 appState.modes = appState.modes.addingMode(mode)
                 selectedModeID = mode.id
             } label: {
@@ -183,12 +179,7 @@ struct ModesPane: View {
         } header: {
             Text("Edit mode")
         } footer: {
-            SettingsFootnote(
-                "The key is normalized (lowercased, spaces → hyphens). Tone + " +
-                "instruction steer the AI refine. Language/output/AI-cleanup apply " +
-                "for that session; a per-mode transcription-model swap is not wired " +
-                "yet (see the changelog). App auto-activation also needs “Apply " +
-                "per-app profiles” enabled in the Per-App Profiles pane.")
+            SettingsFootnote("The key is normalized (lowercased, spaces → hyphens). Tone + instruction steer the AI refine. Language/output/AI-cleanup apply for that session; a per-mode transcription-model swap is not wired yet (see the changelog). App auto-activation also needs “Apply per-app profiles” enabled in the Per-App Profiles pane.")
         }
     }
 

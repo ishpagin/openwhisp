@@ -43,7 +43,7 @@ struct ProfilesPane: View {
                 }
 
                 if !profileAddMessage.isEmpty {
-                    SettingsFootnote(profileAddMessage)
+                    SettingsFootnote(verbatim: profileAddMessage)
                 }
             } header: {
                 Text("Profiles")
@@ -235,8 +235,8 @@ struct ProfilesPane: View {
         panel.canChooseDirectories = false
         panel.allowedContentTypes = [.application]
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
-        panel.prompt = "Add Profile"
-        panel.message = "Choose an app to create a per-app profile for"
+        panel.prompt = String(localized: "Add Profile")
+        panel.message = String(localized: "Choose an app to create a per-app profile for")
         guard panel.runModal() == .OK, let url = panel.url,
               let bundle = Bundle(url: url), let bid = bundle.bundleIdentifier else {
             return
@@ -257,7 +257,7 @@ struct ProfilesPane: View {
             $0.activationPolicy == .regular && $0.bundleIdentifier != Bundle.main.bundleIdentifier
         }
         guard let app = candidate, let bid = app.bundleIdentifier else {
-            profileAddMessage = "Couldn't determine the last-used app. Use “Choose App…” instead."
+            profileAddMessage = String(localized: "Couldn't determine the last-used app. Use “Choose App…” instead.")
             return
         }
         addProfile(bundleID: bid, name: app.localizedName ?? bid)
@@ -266,12 +266,12 @@ struct ProfilesPane: View {
     /// Shared add path with explicit feedback (instead of a silent no-op).
     private func addProfile(bundleID: String, name: String) {
         if appState.profiles.contains(where: { $0.appBundleID == bundleID }) {
-            profileAddMessage = "A profile for “\(name)” already exists."
+            profileAddMessage = String(localized: "A profile for “\(name)” already exists.")
             return
         }
         let profile = AppProfile(appBundleID: bundleID, displayName: name)
         appState.profiles = appState.profiles.addingProfile(profile)
         selectedProfileID = profile.id
-        profileAddMessage = "Added profile for “\(name)”."
+        profileAddMessage = String(localized: "Added profile for “\(name)”.")
     }
 }

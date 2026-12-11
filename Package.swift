@@ -37,6 +37,7 @@ let package = Package(
                 "SecretTokenGuard.swift",
                 "EditDiff.swift",
                 "LanguageResolver.swift",
+                "AppLanguage.swift",
                 "EngineCapabilities.swift",
                 "TextTranslationPolicy.swift",
                 "TranslationPreviewPolicy.swift",
@@ -223,6 +224,8 @@ let package = Package(
             name: "OpenWhispSyncLAN",
             dependencies: ["OpenWhispCore"],
             path: "OpenWhisp",
+            // The app's .lproj folders would otherwise count as this target's localized resources.
+            exclude: ["Resources"],
             sources: [
                 "Services/AgentBridgeHost.swift",
                 "Services/SyncBridgeHost.swift",
@@ -239,6 +242,7 @@ let package = Package(
             name: "openwhisp-sync-loopback",
             dependencies: ["OpenWhispCore", "OpenWhispSyncLAN"],
             path: "OpenWhisp",
+            exclude: ["Resources"],
             sources: ["SyncLoopback/main.swift"]
         ),
         .testTarget(

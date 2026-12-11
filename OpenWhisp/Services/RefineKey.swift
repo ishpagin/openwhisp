@@ -44,14 +44,14 @@ enum RefineKey: String, CaseIterable {
     /// Human-readable label for the settings picker.
     var label: String {
         switch self {
-        case .off:           return "Off"
-        case .leftControl:   return "Left Control (⌃)"
-        case .leftOption:    return "Left Option (⌥)"
-        case .leftCommand:   return "Left Command (⌘)"
-        case .rightCommand:  return "Right Command (⌘)"
-        case .rightOption:   return "Right Option (⌥)"
-        case .rightShift:    return "Right Shift (⇧)"
-        case .rightControl:  return "Right Control (⌃) — not on MacBook keyboards"
+        case .off:           return String(localized: "Off")
+        case .leftControl:   return String(localized: "Left Control (⌃)")
+        case .leftOption:    return String(localized: "Left Option (⌥)")
+        case .leftCommand:   return String(localized: "Left Command (⌘)")
+        case .rightCommand:  return String(localized: "Right Command (⌘)")
+        case .rightOption:   return String(localized: "Right Option (⌥)")
+        case .rightShift:    return String(localized: "Right Shift (⇧)")
+        case .rightControl:  return String(localized: "Right Control (⌃) — not on MacBook keyboards")
         }
     }
 

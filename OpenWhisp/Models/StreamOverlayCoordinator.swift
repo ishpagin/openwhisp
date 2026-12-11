@@ -158,7 +158,7 @@ final class StreamOverlayCoordinator: ObservableObject {
             guard let self, self.server === server else { return }
             self.server = nil
             self.running = false
-            self.app?.error = "Stream overlay stopped: \(message)"
+            self.app?.error = String(localized: "Stream overlay stopped: \(message)")
         }
         do {
             try server.start(port: UInt16(clamping: port))
@@ -167,7 +167,7 @@ final class StreamOverlayCoordinator: ObservableObject {
         } catch {
             self.server = nil
             running = false
-            app?.error = "Stream overlay failed to start on port \(port): \(error.localizedDescription)"
+            app?.error = String(localized: "Stream overlay failed to start on port \(port): \(error.localizedDescription)")
         }
     }
 
@@ -192,8 +192,8 @@ final class StreamOverlayCoordinator: ObservableObject {
         guard enabled, server != nil, let app else { return }
         guard !app.sessionActive, !app.meetingInProgress else {
             app.statusMessage = app.meetingInProgress
-                ? "Stop the meeting before starting captions"
-                : "Finish the current dictation before starting captions"
+                ? String(localized: "Stop the meeting before starting captions")
+                : String(localized: "Finish the current dictation before starting captions")
             return
         }
         captureRequested = true

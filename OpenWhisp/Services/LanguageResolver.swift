@@ -76,18 +76,18 @@ public enum LanguageResolver {
     /// back to the uppercased code rather than failing.
     public static func displayName(for code: String) -> String {
         switch code {
-        case "auto": return "Auto Detect"
-        case "en": return "English"
-        case "ru": return "Russian"
-        case "es": return "Spanish"
-        case "fr": return "French"
-        case "de": return "German"
-        case "it": return "Italian"
-        case "pt": return "Portuguese"
-        case "ja": return "Japanese"
-        case "zh": return "Chinese"
-        case "ko": return "Korean"
-        case "ar": return "Arabic"
+        case "auto": return String(localized: "Auto Detect")
+        case "en": return String(localized: "English")
+        case "ru": return String(localized: "Russian")
+        case "es": return String(localized: "Spanish")
+        case "fr": return String(localized: "French")
+        case "de": return String(localized: "German")
+        case "it": return String(localized: "Italian")
+        case "pt": return String(localized: "Portuguese")
+        case "ja": return String(localized: "Japanese")
+        case "zh": return String(localized: "Chinese")
+        case "ko": return String(localized: "Korean")
+        case "ar": return String(localized: "Arabic")
         default: return code.uppercased()
         }
     }

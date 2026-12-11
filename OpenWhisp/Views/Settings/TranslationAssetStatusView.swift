@@ -14,7 +14,7 @@ struct TranslationAssetStatusView: View {
     let sourceTag: String
     let targetTag: String
     /// Shown for the "auto" source, where no concrete pair exists to check.
-    var autoNote: String = "Auto Detect: the translation language for what you dictate downloads on first use. Pick a specific language above to download it ahead of time."
+    var autoNote: LocalizedStringKey = "Auto Detect: the translation language for what you dictate downloads on first use. Pick a specific language above to download it ahead of time."
 
     @State private var status: AppleTextTranslation.AssetStatus?
     @State private var downloadRequested = false

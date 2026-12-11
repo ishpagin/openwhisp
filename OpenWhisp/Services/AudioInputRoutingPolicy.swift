@@ -51,14 +51,14 @@ enum AudioInputRoutingPolicy {
     /// it failed (resolve/apply raced a disconnect or CoreAudio refused the switch).
     /// Kept identical across the capture paths that surface it.
     static func unresolvedMessage(uid: String) -> String {
-        "Selected microphone isn't available. Reconnect it or pick another in Settings → Dictation."
+        String(localized: "Selected microphone isn't available. Reconnect it or pick another in Settings → Dictation.")
     }
 
     /// User-facing notice when a pinned-but-disconnected device made capture fall
     /// back to the system default input. Informational, not an error — the session
     /// still runs.
     static func fallbackNotice(uid: String) -> String {
-        "Saved microphone is disconnected — using the default input."
+        String(localized: "Saved microphone is disconnected — using the default input.")
     }
 
     /// Convenience for session-state callers that only need to know whether the
@@ -72,6 +72,6 @@ enum AudioInputRoutingPolicy {
     /// Live-capture status line, annotated when the pinned mic fell back to the
     /// default so the active input is never misrepresented in the UI.
     static func listeningStatus(micFellBackToDefault: Bool) -> String {
-        micFellBackToDefault ? "Listening... (default mic)" : "Listening..."
+        micFellBackToDefault ? String(localized: "Listening... (default mic)") : String(localized: "Listening...")
     }
 }

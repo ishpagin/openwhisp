@@ -140,22 +140,22 @@ public enum AgentCLIProvider {
         launchFailed: Bool
     ) -> Outcome {
         if launchFailed {
-            return .keepOriginal(reason: "Agent CLI couldn't run")
+            return .keepOriginal(reason: String(localized: "Agent CLI couldn't run"))
         }
         if timedOut {
-            return .keepOriginal(reason: "Agent CLI timed out")
+            return .keepOriginal(reason: String(localized: "Agent CLI timed out"))
         }
         guard let exitCode else {
-            return .keepOriginal(reason: "Agent CLI didn't finish")
+            return .keepOriginal(reason: String(localized: "Agent CLI didn't finish"))
         }
         guard exitCode == 0 else {
-            return .keepOriginal(reason: "Agent CLI exited with code \(exitCode)")
+            return .keepOriginal(reason: String(localized: "Agent CLI exited with code \(exitCode)"))
         }
         // Trim only a single trailing newline (the conventional "echo" newline);
         // preserve any other whitespace the CLI intentionally emitted.
         let out = Self.stripOneTrailingNewline(stdout ?? "")
         guard !out.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            return .keepOriginal(reason: "Agent CLI returned empty output")
+            return .keepOriginal(reason: String(localized: "Agent CLI returned empty output"))
         }
         return .useOutput(out)
     }
@@ -222,7 +222,7 @@ public extension AgentCLIProvider {
         Preset(
             id: "claude",
             name: "Claude Code",
-            detail: "claude -p — reuse your Claude subscription as the cleanup engine",
+            detail: String(localized: "claude -p — reuse your Claude subscription as the cleanup engine"),
             config: Config(
                 command: "claude",
                 args: ["-p", defaultRefineInstruction],
@@ -237,7 +237,7 @@ public extension AgentCLIProvider {
         Preset(
             id: "codex",
             name: "Codex",
-            detail: "codex exec — reuse your Codex/OpenAI CLI as the cleanup engine",
+            detail: String(localized: "codex exec — reuse your Codex/OpenAI CLI as the cleanup engine"),
             config: Config(
                 command: "codex",
                 args: ["exec", defaultRefineInstruction],
@@ -251,8 +251,8 @@ public extension AgentCLIProvider {
     static var custom: Preset {
         Preset(
             id: "custom",
-            name: "Custom CLI",
-            detail: "Any command that reads stdin and writes the cleaned text to stdout",
+            name: String(localized: "Custom CLI"),
+            detail: String(localized: "Any command that reads stdin and writes the cleaned text to stdout"),
             config: Config(
                 command: "",
                 args: [],

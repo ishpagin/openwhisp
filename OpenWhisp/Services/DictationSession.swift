@@ -118,12 +118,12 @@ public struct AgentPromptPresentation: Equatable {
 
     public init(clientName: String, prompt: String?) {
         let displayClient = BridgeWire.sanitizedForDisplay(clientName, maxLength: 60)
-        clientLabel = displayClient.isEmpty ? "An agent" : displayClient
+        clientLabel = displayClient.isEmpty ? String(localized: "An agent") : displayClient
         let displayQuestion = prompt.map { BridgeWire.sanitizedForDisplay($0, maxLength: 200) } ?? ""
         question = displayQuestion.isEmpty ? nil : displayQuestion
         banner = displayQuestion.isEmpty
-            ? "\(clientLabel) asked you to dictate"
-            : "\(clientLabel) asks: \(displayQuestion)"
+            ? String(localized: "\(clientLabel) asked you to dictate")
+            : String(localized: "\(clientLabel) asks: \(displayQuestion)")
     }
 }
 

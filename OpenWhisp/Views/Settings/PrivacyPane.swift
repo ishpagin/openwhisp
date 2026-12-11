@@ -83,7 +83,7 @@ struct PrivacyPane: View {
 
     private func removeAllowedApp(_ bundleID: String) {
         appState.screenContext.allowedBundleIDs.removeAll { $0 == bundleID }
-        screenContextAddMessage = "Removed \(displayName(for: bundleID))."
+        screenContextAddMessage = String(localized: "Removed \(displayName(for: bundleID)).")
     }
 
     /// Add the last-used regular app (the one focused before Settings opened), so
@@ -97,16 +97,16 @@ struct PrivacyPane: View {
             $0.activationPolicy == .regular && $0.bundleIdentifier != Bundle.main.bundleIdentifier
         }
         guard let app = candidate, let bid = app.bundleIdentifier else {
-            screenContextAddMessage = "Couldn't determine the last-used app."
+            screenContextAddMessage = String(localized: "Couldn't determine the last-used app.")
             return
         }
         let name = app.localizedName ?? bid
         if appState.screenContext.allowedBundleIDs.contains(bid) {
-            screenContextAddMessage = "“\(name)” is already allowed."
+            screenContextAddMessage = String(localized: "“\(name)” is already allowed.")
             return
         }
         appState.screenContext.allowedBundleIDs.append(bid)
-        screenContextAddMessage = "Allowed “\(name)”."
+        screenContextAddMessage = String(localized: "Allowed “\(name)”.")
     }
 
     // MARK: - Privacy summary

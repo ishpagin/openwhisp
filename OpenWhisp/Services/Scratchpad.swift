@@ -65,7 +65,7 @@ public struct ScratchpadNote: Codable, Identifiable, Equatable, Sendable {
             .split(separator: "\n", omittingEmptySubsequences: false)
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .first(where: { !$0.isEmpty }) ?? ""
-        if firstLine.isEmpty { return "New note" }
+        if firstLine.isEmpty { return String(localized: "New note") }
         return firstLine.count > 60 ? String(firstLine.prefix(60)) + "…" : firstLine
     }
 

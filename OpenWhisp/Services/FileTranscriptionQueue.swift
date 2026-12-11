@@ -34,12 +34,12 @@ enum FileJobStage: String, Codable, Equatable {
     /// Short human label for the queue row.
     var label: String {
         switch self {
-        case .queued: return "Queued"
-        case .loadingModel: return "Loading model"
-        case .transcribing: return "Transcribing"
-        case .enhancing: return "Enhancing"
-        case .done: return "Done"
-        case .failed: return "Failed"
+        case .queued: return String(localized: "Queued")
+        case .loadingModel: return String(localized: "Loading model")
+        case .transcribing: return String(localized: "Transcribing")
+        case .enhancing: return String(localized: "Enhancing")
+        case .done: return String(localized: "Done")
+        case .failed: return String(localized: "Failed")
         }
     }
 }

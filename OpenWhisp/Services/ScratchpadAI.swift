@@ -138,13 +138,13 @@ public enum ScratchpadAI {
         public var reason: String {
             switch self {
             case .empty:
-                return "the model returned nothing"
+                return String(localized: "the model returned nothing")
             case .notAnAnswer:
-                return "the model didn't return the text"
+                return String(localized: "the model didn't return the text")
             case .lostContent(let share):
-                return "the result dropped \(Int(((1 - share) * 100).rounded()))% of the note"
+                return String(localized: "the result dropped \(Int(((1 - share) * 100).rounded()))% of the note")
             case .translated:
-                return "the result came back in a different language"
+                return String(localized: "the result came back in a different language")
             }
         }
     }
@@ -336,5 +336,5 @@ public enum ScratchpadAIModel {
 
     /// The message shown when the resolved provider can't run the action.
     public static let unusableProviderMessage =
-        "the agent CLI can't run Scratchpad actions — pick a model in Scratchpad settings"
+        String(localized: "the agent CLI can't run Scratchpad actions — pick a model in Scratchpad settings")
 }

@@ -336,7 +336,7 @@ final class ScratchpadModel: ObservableObject {
         applyInPlace: ((String) -> Bool)? = nil
     ) {
         guard let aiCall else {
-            aiStatus = "No LLM is configured — set one up in Settings → Cleanup."
+            aiStatus = String(localized: "No LLM is configured — set one up in Settings → Cleanup.")
             return
         }
         guard aiBusyAction == nil else { return }
@@ -349,7 +349,7 @@ final class ScratchpadModel: ObservableObject {
         // MAK-53 hazard).
         let resolved = resolveAIModel()
         guard ScratchpadAIModel.isUsable(resolved) else {
-            aiStatus = "Kept original — " + ScratchpadAIModel.unusableProviderMessage
+            aiStatus = Self.keptOriginal(ScratchpadAIModel.unusableProviderMessage)
             return
         }
 
@@ -397,13 +397,13 @@ final class ScratchpadModel: ObservableObject {
         case .success(let text):
             output = text
         case .failure(let error):
-            aiStatus = "Kept original — " + Self.aiFailureReason(error)
+            aiStatus = Self.keptOriginal(Self.aiFailureReason(error))
             return
         }
 
         switch ScratchpadAI.validate(output: output, source: source, action: action) {
         case .failure(let rejection):
-            aiStatus = "Kept original — " + rejection.reason
+            aiStatus = Self.keptOriginal(rejection.reason)
         case .success(let accepted):
             apply(accepted, for: action, source: source, applyInPlace: applyInPlace)
         }
@@ -426,14 +426,14 @@ final class ScratchpadModel: ObservableObject {
             // than losing the result.
             if applyInPlace?(accepted) == true {
                 // The text view's change notification already drove `applyEdit`.
-                aiStatus = "Formatted as Markdown — ⌘Z to undo."
+                aiStatus = String(localized: "Formatted as Markdown — ⌘Z to undo.")
             } else {
                 guard let id = selectedID else { return }
                 store.setText(accepted, for: id)
                 notes = store.notes
                 loadEditorText(accepted, for: id)
                 persist(.edit)
-                aiStatus = "Formatted as Markdown."
+                aiStatus = String(localized: "Formatted as Markdown.")
             }
         case .summarize:
             // Non-destructive: a NEW note, selected. The source is untouched.
@@ -444,8 +444,15 @@ final class ScratchpadModel: ObservableObject {
             notes = store.notes
             loadEditorText(store.note(id)?.text ?? "", for: id)
             persist(.create)
-            aiStatus = "Summary saved as a new note."
+            aiStatus = String(localized: "Summary saved as a new note.")
         }
+    }
+
+    /// The view picks the warning icon by this prefix, so both share one string.
+    static let keptOriginalPrefix = String(localized: "Kept original")
+
+    static func keptOriginal(_ reason: String) -> String {
+        "\(keptOriginalPrefix): \(reason)"
     }
 
     /// A short human reason for a failed LLM round-trip.
@@ -454,7 +461,7 @@ final class ScratchpadModel: ObservableObject {
             return wire.message
         }
         let described = (error as NSError).localizedDescription
-        return described.isEmpty ? "the request failed" : described
+        return described.isEmpty ? String(localized: "the request failed") : described
     }
 
     // MARK: - Editor sync

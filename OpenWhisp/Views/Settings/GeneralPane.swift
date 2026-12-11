@@ -20,12 +20,21 @@ struct GeneralPane: View {
     // (~30 Hz audio level while dictating). Snapshot it on appear and after the
     // toggle changes instead of querying per render.
     @State private var launchAtLoginNeedsApproval = false
+    @State private var uiLanguage = AppRelaunch.runningLanguage
 
     /// Styles available to pick this build. Grows as later phases land (orb).
     private var availableIndicatorStyles: [VoiceIndicatorStyle] { [.bars, .waveform] }
 
     var body: some View {
         Form {
+            Section {
+                LanguageChoiceView(choice: $uiLanguage) {}
+            } header: {
+                Text("Interface Language")
+            } footer: {
+                SettingsFootnote("Dictation language and engine are set separately, in Dictation and Models.")
+            }
+
             Section {
                 Toggle("Launch OpenWhisp at login", isOn: $appState.launchAtLogin)
                     .onChange(of: appState.launchAtLogin) { _ in
@@ -74,7 +83,7 @@ struct GeneralPane: View {
                 Text("Recording Overlay")
             } footer: {
                 if appState.showOverlay {
-                    SettingsFootnote(appState.voiceIndicatorStyle.detail)
+                    SettingsFootnote(verbatim: appState.voiceIndicatorStyle.detail)
                 }
             }
 
@@ -97,14 +106,14 @@ struct GeneralPane: View {
                             Spacer()
                             Button("Apply") {
                                 let summary = appState.applyPack(pack)
-                                configMessage = "Applied “\(pack.name)” (\(summary))."
+                                configMessage = String(localized: "Applied “\(pack.name)” (\(summary)).")
                             }
                         }
                     }
                 }
 
                 if !configMessage.isEmpty {
-                    SettingsFootnote(configMessage)
+                    SettingsFootnote(verbatim: configMessage)
                 }
             } header: {
                 Text("Configuration")
@@ -121,7 +130,7 @@ struct GeneralPane: View {
                 ) {
                     Button("Reset All Settings", role: .destructive) {
                         appState.resetAllSettings()
-                        configMessage = "All settings were reset to their defaults."
+                        configMessage = String(localized: "All settings were reset to their defaults.")
                     }
                     Button("Cancel", role: .cancel) {}
                 } message: {
@@ -152,14 +161,14 @@ struct GeneralPane: View {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.json]
         panel.nameFieldStringValue = "openwhisp-config.json"
-        panel.prompt = "Export"
-        panel.message = "Save your OpenWhisp settings (profiles, vocabulary, prompts)"
+        panel.prompt = String(localized: "Export")
+        panel.message = String(localized: "Save your OpenWhisp settings (profiles, vocabulary, prompts)")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try appState.exportConfig(to: url)
-            configMessage = "Exported \(appState.exportConfig().summary) to \(url.lastPathComponent)."
+            configMessage = String(localized: "Exported \(appState.exportConfig().summary) to \(url.lastPathComponent).")
         } catch {
-            configMessage = "Export failed: \(error.localizedDescription)"
+            configMessage = String(localized: "Export failed: \(error.localizedDescription)")
         }
     }
 
@@ -169,18 +178,18 @@ struct GeneralPane: View {
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowedContentTypes = [.json]
-        panel.prompt = "Import"
-        panel.message = "Choose an OpenWhisp settings file to import"
+        panel.prompt = String(localized: "Import")
+        panel.message = String(localized: "Choose an OpenWhisp settings file to import")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             let summary = try appState.importConfig(from: url)
-            configMessage = "Imported \(summary)."
+            configMessage = String(localized: "Imported \(summary).")
         } catch let ConfigBundle.DecodeError.unsupportedVersion(found, supported) {
-            configMessage = "This file needs a newer OpenWhisp (config v\(found); this app supports up to v\(supported))."
+            configMessage = String(localized: "This file needs a newer OpenWhisp (config v\(found); this app supports up to v\(supported)).")
         } catch ConfigBundle.DecodeError.malformed {
-            configMessage = "Couldn't read that file — it doesn't look like an OpenWhisp config."
+            configMessage = String(localized: "Couldn't read that file — it doesn't look like an OpenWhisp config.")
         } catch {
-            configMessage = "Import failed: \(error.localizedDescription)"
+            configMessage = String(localized: "Import failed: \(error.localizedDescription)")
         }
     }
 }

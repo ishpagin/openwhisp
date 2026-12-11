@@ -88,17 +88,19 @@ public struct ConfigBundle: Codable, Equatable {
     public var summary: String {
         var parts: [String] = []
         if let profiles, !profiles.isEmpty {
-            parts.append("\(profiles.count) app profile\(profiles.count == 1 ? "" : "s")")
+            let n = profiles.count
+            parts.append(n == 1 ? String(localized: "\(n) app profile") : String(localized: "\(n) app profiles"))
         }
         if let modes, !modes.isEmpty {
-            parts.append("\(modes.count) mode\(modes.count == 1 ? "" : "s")")
+            let n = modes.count
+            parts.append(n == 1 ? String(localized: "\(n) mode") : String(localized: "\(n) modes"))
         }
         if let vocabulary {
             let t = vocabulary.terms.count
             let s = vocabulary.substitutions.count
-            if t > 0 { parts.append("\(t) vocab term\(t == 1 ? "" : "s")") }
-            if s > 0 { parts.append("\(s) substitution\(s == 1 ? "" : "s")") }
+            if t > 0 { parts.append(t == 1 ? String(localized: "\(t) vocab term") : String(localized: "\(t) vocab terms")) }
+            if s > 0 { parts.append(s == 1 ? String(localized: "\(s) substitution") : String(localized: "\(s) substitutions")) }
         }
-        return parts.isEmpty ? "nothing" : parts.joined(separator: ", ")
+        return parts.isEmpty ? String(localized: "nothing") : parts.joined(separator: ", ")
     }
 }

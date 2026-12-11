@@ -20,8 +20,8 @@ public enum ParakeetDownloadState: Equatable {
     /// badge needed — the row is unadorned when the model is present).
     public var badge: String? {
         switch self {
-        case .notDownloaded: return "Not downloaded"
-        case .downloading:   return "Downloading…"
+        case .notDownloaded: return String(localized: "Not downloaded")
+        case .downloading:   return String(localized: "Downloading…")
         case .installed:     return nil
         }
     }

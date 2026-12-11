@@ -33,7 +33,7 @@ struct HotkeyCaptureField: View {
 
     var body: some View {
         HStack {
-            Text(recording ? "Press a key or combo…" : current.displayName)
+            Text(recording ? String(localized: "Press a key or combo…") : current.displayName)
                 .foregroundStyle(recording ? Color.accentColor : .primary)
                 .frame(minWidth: 140, alignment: .leading)
                 .padding(.vertical, 4)
