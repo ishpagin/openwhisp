@@ -26,6 +26,7 @@ final class RefineVocabularyHintTests: XCTestCase {
         XCTAssertTrue(out.hasPrefix("Fix punctuation."))
         XCTAssertTrue(out.contains("Vue, Nuxt, Nuxt Vue, Forgejo, Claude Code"))
         XCTAssertTrue(out.contains("sound-alike"))
+        XCTAssertTrue(out.contains("вкладку view в браузере"))
     }
 
     func testNothingToAddLeavesTheInstructionAlone() {
