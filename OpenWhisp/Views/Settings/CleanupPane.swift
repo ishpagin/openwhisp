@@ -386,6 +386,7 @@ struct CleanupPane: View {
                     // Clicking a button needn't unfocus the key field; commit
                     // the draft so the test uses what's typed.
                     commitOpenAIKey()
+                    commitLocalKey()
                     appState.testLLMProvider()
                 }
                 Spacer()
