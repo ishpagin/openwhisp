@@ -48,6 +48,7 @@ let package = Package(
                 "ParakeetVocabularyPrompt.swift",
                 "ParakeetTailHallucination.swift",
                 "AgentContextVocabulary.swift",
+                "RefineVocabularyHint.swift",
                 "ParakeetDownloadState.swift",
                 "ParakeetModelIntegrity.swift",
                 "GigaAMFeatures.swift",

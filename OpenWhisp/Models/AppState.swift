@@ -1574,6 +1574,7 @@ class AppState: ObservableObject {
         }
         customInstruction = AgentContextVocabulary.augmented(instruction: customInstruction, // MAK-75
             terms: isLocalRefine ? sessionInitiator.agentBiasTerms : [])
+        customInstruction = RefineVocabularyHint.augmented(instruction: customInstruction, vocabulary: isLocalRefine && customVocabularyEnabled ? vocabulary : .empty)
         return OpenAIRefiner(
             service: translationService,
             mode: refinementMode(openAIEnhancementMode),
