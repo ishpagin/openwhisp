@@ -1,5 +1,20 @@
 # OpenWhisp
 
+> **This is a personal fork** of [initcore0/openwhisp](https://github.com/initcore0/openwhisp).
+> On top of upstream it has:
+>
+> - `openwhisp vocab list|add|remove|replace|unreplace` and matching MCP tools, so an agent can
+>   fix dictation mistakes in the vocabulary of the running app (branch `feat/bridge-vocabulary`,
+>   meant for an upstream PR);
+> - an optional API key for the local server provider, to use a model behind LiteLLM;
+> - a GigaAM v3 engine for Russian (Core ML, Settings -> Models -> Engine).
+>
+> Build and install by hand on the Mac: `./scripts/build-whisper.sh`, `./scripts/build-whisperkit.sh`,
+> `./scripts/build-fluidaudio.sh`, then `./build.sh && ./package.sh` and copy `build/OpenWhisp.app`
+> to `/Applications`. `scripts/create-signing-cert.sh` once, so macOS keeps the mic and
+> Accessibility grants across rebuilds. There is no CI deploy: the Linux runners can't build a
+> macOS app, and Actions are off for this repo.
+
 **Talk to your Mac. And to your AI agents.**
 Realtime dictation that runs entirely on your device — free, open source, no account, no subscription.
 
